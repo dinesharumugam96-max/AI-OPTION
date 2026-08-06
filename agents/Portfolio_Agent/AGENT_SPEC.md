@@ -6,7 +6,7 @@
 > **Display Name:** Portfolio Agent  
 > **Version:** v0.1.0  
 > **Status:** Draft  
-> **Prompt Version:** PORTFOLIO-PROMPT-v0.1.0 Draft  
+> **Prompt Version:** PORTFOLIO-PROMPT-v0.1.1 Draft  
 > **Input Schema Version:** PORTFOLIO-INPUT-v0.1.0  
 > **Output Schema Version:** PORTFOLIO-OUTPUT-v0.1.0  
 > **Tool-Set Version:** Deferred to Phase 5 Tool Registry  
