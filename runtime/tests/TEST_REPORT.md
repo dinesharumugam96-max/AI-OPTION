@@ -36,5 +36,7 @@ Additional verification:
 - Structural Markdown and Git-root scope validation: PASS.
 - Build and isolated-install artifacts were removed after verification.
 
-No remote CI run is claimed; the authoritative CI result exists only after
-these changes are pushed.
+Authoritative GitHub Actions result: **PASS** on Windows with Python 3.11 and
+3.13. Both matrix jobs completed installation, LangGraph configuration
+validation, compilation, 115 tests, and wheel build in
+[Runtime tests run 42](https://github.com/dinesharumugam96-max/AI-OPTION/actions/runs/31077427199).
