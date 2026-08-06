@@ -22,7 +22,7 @@ Additional verification:
 
 - In-memory syntax compilation: PASS - 126 Python source files.
 - PEP 517 wheel build: PASS - `ai_trading_runtime-0.3.0-py3-none-any.whl`.
-- Wheel SHA-256: `f06361074fdc204bee565c1f853928a9de28e2f83e6f7f9ca2cdc7154726f9ba`.
+- Wheel SHA-256: `bc23ea63b2da156218d8bd27e6658dcf0585e7fc9b279484af1ffdfa9dfc6041`.
 - Isolated install and smoke workflow: PASS - version 0.3.0, 11 agents,
   11 prompt hashes, 17 registries, evaluation PASS.
 - LangGraph configuration, compiled graph import, chat invocation and
