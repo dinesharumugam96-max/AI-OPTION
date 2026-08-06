@@ -28,6 +28,7 @@ class AdmissionError(ValueError):
 class AgentRuntime(ABC):
     agent_id: str
     version = "0.1.0"
+    prompt_version = "0.1.0"
     prompt_id: str
     output_contract: str
     error_contract: str
@@ -101,7 +102,7 @@ class AgentRuntime(ABC):
         if AuthorityClass.EXECUTE in context.granted:
             raise AdmissionError(ErrorCode.PROHIBITED_ACTION, "execution authority cannot be delegated to Phase 6 agents")
         try:
-            prompt = self.prompts.resolve(self.prompt_id, self.version)
+            prompt = self.prompts.resolve(self.prompt_id, self.prompt_version)
             if prompt.agent_id != self.agent_id:
                 raise AdmissionError(ErrorCode.UNSUPPORTED_SCHEMA, "prompt and agent identity mismatch")
             self.prompts.content(prompt)
@@ -111,7 +112,7 @@ class AgentRuntime(ABC):
             raise AdmissionError(ErrorCode.UNSUPPORTED_SCHEMA, f"prompt admission failed: {type(error).__name__}") from error
 
     def _result(self, task: AgentTask, status: ResultStatus, output_kind: str, data: dict[str, Any], *, evidence: tuple[EvidenceRef, ...] | None = None, missing: tuple[str, ...] = (), warnings: tuple[str, ...] = (), error: RuntimeErrorDetail | None = None) -> AgentResult:
-        prompt = self.prompts.resolve(self.prompt_id, self.version)
+        prompt = self.prompts.resolve(self.prompt_id, self.prompt_version)
         active_trace_id, active_span_id = self.tracer.current()
         governed = {
             **data,
