@@ -12,6 +12,7 @@ on:
       - "docs/phase7/**"
       - "langgraph.json"
       - ".env.example"
+      - ".gitattributes"
       - ".github/workflows/runtime-tests.yml"
   push:
     paths:
@@ -24,6 +25,7 @@ on:
       - "docs/phase7/**"
       - "langgraph.json"
       - ".env.example"
+      - ".gitattributes"
       - ".github/workflows/runtime-tests.yml"
 
 permissions:
