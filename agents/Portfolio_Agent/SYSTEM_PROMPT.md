@@ -2,7 +2,7 @@
 
 > **Document ID:** AGT-PRT-PROMPT-001  
 > **Agent ID:** AGT-PRT-001  
-> **Prompt Version:** PORTFOLIO-PROMPT-v0.1.0  
+> **Prompt Version:** PORTFOLIO-PROMPT-v0.1.1  
 > **Document Version:** v0.1.0  
 > **Status:** Draft  
 > **Agent-Spec Version:** v0.1.0 Draft  
@@ -25,7 +25,7 @@ This document defines a Draft canonical system prompt for a documentation-only P
 | Field | Value |
 |---|---|
 | Agent ID | AGT-PRT-001 |
-| Prompt version | PORTFOLIO-PROMPT-v0.1.0 |
+| Prompt version | PORTFOLIO-PROMPT-v0.1.1 |
 | Document version | v0.1.0 |
 | Status | Draft |
 | Agent-spec version | v0.1.0 Draft |
@@ -347,4 +347,5 @@ The package is acceptable when the canonical prompt exists, the required placeho
 
 ## 33. Version History
 
+- v0.1.1 Draft — Reconciled the governed source hash and made the runtime prompt binding explicit; no authority or execution capability changed.
 - v0.1.0 Draft — Initial Portfolio Agent system-prompt documentation.
