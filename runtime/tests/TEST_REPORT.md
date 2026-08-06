@@ -1,10 +1,10 @@
 # Runtime Test Report
 
 - Execution date: 2026-08-06
-- Environment: Python 3.14.6 on Windows
+- Environment: Python 3.12.13 on Linux audit environment
 - Runtime version: 0.3.0
-- Pytest command: `python -B -m pytest runtime/tests --disable-warnings -ra`
-- Result: **PASS - 112 tests, 0 failures, 0 errors, 0 skipped; 35 subtests passed**
+- Pytest command: `python -m pytest runtime/tests -ra`
+- Result: **PASS - 115 tests, 0 failures, 0 errors, 0 skipped; 35 subtests passed**
 
 | Suite | Result |
 |---|---|
@@ -15,15 +15,18 @@
 | Phase 7 deterministic replay | PASS - 9 tests |
 | Phase 7 simulation/shadow ledger | PASS - 15 tests |
 | Phase 7 workflow/security/governance | PASS - 12 tests |
-| Full unit/contract/integration/workflow/security/regression suite | PASS - 112 tests |
+| Prompt governance and LangGraph integration | PASS - 3 tests |
+| Full unit/contract/integration/workflow/security/regression suite | PASS - 115 tests |
 
 Additional verification:
 
-- In-memory syntax compilation: PASS - 124 Python source files.
+- In-memory syntax compilation: PASS - 126 Python source files.
 - PEP 517 wheel build: PASS - `ai_trading_runtime-0.3.0-py3-none-any.whl`.
-- Wheel SHA-256: `2c0cbfddfc82b3f54a629226fd8c7eafb1dd34f24bce688e34149ec99fce4c72`.
+- Wheel SHA-256: `f06361074fdc204bee565c1f853928a9de28e2f83e6f7f9ca2cdc7154726f9ba`.
 - Isolated install and smoke workflow: PASS - version 0.3.0, 11 agents,
   11 prompt hashes, 17 registries, evaluation PASS.
+- LangGraph configuration, compiled graph import, chat invocation and
+  simulation-only output: PASS.
 - Required wheel inventory: PASS - Phase 7 modules, registries and synthetic
   dataset are included.
 - Provider, reference hash, dataset hash, prompt/firewall, replay, no-lookahead,
@@ -33,6 +36,5 @@ Additional verification:
 - Structural Markdown and Git-root scope validation: PASS.
 - Build and isolated-install artifacts were removed after verification.
 
-Pytest emitted one non-failing cache warning because its cache directory could
-not be created in the restricted workspace. No remote CI run is claimed; the
-authoritative CI result exists only after these changes are pushed.
+No remote CI run is claimed; the authoritative CI result exists only after
+these changes are pushed.
