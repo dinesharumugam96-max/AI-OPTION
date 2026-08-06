@@ -1,0 +1,7 @@
+{
+  "registry_version": "1.0.0",
+  "records_hash": "3cb82cc511a3b90533fb48896e3bd8272d00e076ffc0c65cc323bbc19ef149c6",
+  "records": [
+    {"calendar_id":"CAL-XTEST","version":"1.0.0","venue":"XTEST","session_id":"XTEST-DAY","timezone":"UTC","weekdays":[0,1,2,3,4],"open_time":"09:30:00","close_time":"16:00:00","holidays":[],"valid_from":"2026-01-01","valid_to":"2026-12-31","record_hash":"b082bf8186fdd48baaacb7b6d0bd443c3e569288cc60059cefc00af16efc62fc"}
+  ]
+}

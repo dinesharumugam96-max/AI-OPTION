@@ -1,0 +1,10 @@
+{
+  "master_id": "P7-INSTRUMENT-MASTER",
+  "registry_version": "1.0.0",
+  "version": "1.0.0",
+  "records_hash": "9e9a1c1d35c1444b2dde6bd403b7c66f1dbd5eb6e0ed8a4221a8b42773e5b8e9",
+  "records": [
+    {"instrument_id":"INST-XYZ","version":"1.0.0","symbol":"XYZ","venue":"XTEST","segment":"SYNTHETIC_EQUITY","currency":"USD","timezone":"UTC","valid_from":"2026-01-01","valid_to":"2026-12-31","record_hash":"1786c9dc593498ad9801decb98d36c3117d80e1e711197d2eb73db5981a4733d"},
+    {"instrument_id":"INST-XYZ-OPT","version":"1.0.0","symbol":"XYZ-OPT","venue":"XTEST","segment":"SYNTHETIC_OPTION","currency":"USD","timezone":"UTC","valid_from":"2026-01-01","valid_to":"2026-12-31","record_hash":"82fe7953a833dd26ac54f2ed049fcd1537e4c557591cbecc853180d4b8233a69"}
+  ]
+}

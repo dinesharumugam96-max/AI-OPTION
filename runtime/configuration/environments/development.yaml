@@ -1,0 +1,1 @@
+{"monitoring": {"log_level": "DEBUG"}, "tools": {"adapter": "mock", "execution_enabled": false}, "workflows": {"max_steps": 64}}

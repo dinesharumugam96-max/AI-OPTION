@@ -1,0 +1,19 @@
+{
+  "registry_version": "1.0.0",
+  "workflows": [
+    {
+      "workflow_id":"chief-analysis","version":"1.0.0",
+      "steps":[
+        {"step_id":"knowledge","agent_id":"AGT-KNW-001","operation":"retrieve_knowledge","required_authority":"observe","depends_on":[],"optional":false},
+        {"step_id":"market","agent_id":"AGT-MKT-001","operation":"analyze_market","required_authority":"observe","depends_on":[],"optional":false},
+        {"step_id":"greeks","agent_id":"AGT-GRK-001","operation":"analyze_greeks","required_authority":"advise","depends_on":["market"],"optional":true},
+        {"step_id":"volatility","agent_id":"AGT-VOL-001","operation":"analyze_volatility","required_authority":"advise","depends_on":["market"],"optional":true},
+        {"step_id":"strategy","agent_id":"AGT-STR-001","operation":"analyze_strategy","required_authority":"advise","depends_on":["knowledge","market"],"optional":false},
+        {"step_id":"risk","agent_id":"AGT-RSK-001","operation":"validate_risk","required_authority":"validate","depends_on":["strategy"],"optional":false},
+        {"step_id":"plan","agent_id":"AGT-PLN-001","operation":"build_trade_plan","required_authority":"plan","depends_on":["risk"],"optional":false},
+        {"step_id":"portfolio","agent_id":"AGT-PRT-001","operation":"validate_portfolio","required_authority":"validate","depends_on":["plan"],"optional":false},
+        {"step_id":"synthesis","agent_id":"AGT-CHIEF-001","operation":"synthesize","required_authority":"orchestrate","depends_on":["knowledge","market","greeks","volatility","strategy","risk","plan","portfolio"],"optional":false}
+      ]
+    }
+  ]
+}

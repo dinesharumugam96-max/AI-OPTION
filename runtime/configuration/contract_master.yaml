@@ -1,0 +1,9 @@
+{
+  "master_id": "P7-CONTRACT-MASTER",
+  "registry_version": "1.0.0",
+  "version": "1.0.0",
+  "records_hash": "80041bfb2e145fba671d08c3e07d32d222acd742e495fc2b0e4f85aa5b749b9c",
+  "records": [
+    {"contract_id":"CON-XYZ-C100","version":"1.0.0","instrument_id":"INST-XYZ-OPT","underlying_id":"INST-XYZ","venue":"XTEST","segment":"SYNTHETIC_OPTION","option_type":"call","strike":100.0,"expiry":"2026-06-19T16:00:00Z","multiplier":100.0,"currency":"USD","exercise_style":"EUROPEAN","settlement":"CASH","session_id":"XTEST-DAY","valid_from":"2026-01-01","valid_to":"2026-06-19","record_hash":"7b353e2a608061d5d020d00755908da0911574ece8399b527511a8fa50ae934e"}
+  ]
+}

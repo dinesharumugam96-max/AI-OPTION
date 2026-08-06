@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "runtime_name": "ai-trading-agent-runtime",
+  "runtime_version": "0.3.0",
+  "environment": "mock",
+  "deny_by_default": true,
+  "registries": {
+    "agents": "configuration/agent_registry.yaml",
+    "authority": "configuration/authority_registry.yaml",
+    "schemas": "configuration/schema_registry.yaml",
+    "prompts": "prompts/prompt_registry.yaml",
+    "tools": "tools/tool_registry.yaml",
+    "workflows": "workflows/workflow_registry.yaml",
+    "validators": "validation/validator_registry.yaml",
+    "providers": "configuration/provider_registry.yaml",
+    "instruments": "configuration/instrument_master.yaml",
+    "contracts": "configuration/contract_master.yaml",
+    "calendars": "configuration/trading_calendar.yaml",
+    "datasets": "configuration/dataset_registry.yaml",
+    "models": "configuration/model_manifest_registry.yaml",
+    "replays": "configuration/replay_manifest_registry.yaml",
+    "simulations": "configuration/simulation_policy_registry.yaml",
+    "experiments": "configuration/experiment_registry.yaml",
+    "specialist_policies": "configuration/phase7_specialist_manifests.yaml"
+  },
+  "memory": {"adapter": "in_memory", "session_ttl_seconds": 86400, "inactivity_timeout_seconds": 1800, "read_only_by_default": true},
+  "tools": {"adapter": "mock", "default_timeout_seconds": 30.0, "max_result_bytes": 10240, "irreversible_requires_approval": true, "execution_enabled": false},
+  "retrieval": {"adapter": "in_memory", "candidate_k": 20, "result_k": 5, "min_score": 0.15, "max_context_chars": 12000},
+  "workflows": {"adapter": "in_memory", "checkpoint_enabled": true, "max_steps": 32, "max_delegation_depth": 3},
+  "monitoring": {"log_level": "INFO", "redact_sensitive_values": true, "audit_hash_chain": true}
+}

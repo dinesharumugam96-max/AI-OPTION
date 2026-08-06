@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-trading-runtime"
+version = "0.3.0"
+description = "Governed options advisory runtime with deterministic offline paper simulation"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.10,<3"]
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=6.0"]
+test = ["pytest>=8.0", "PyYAML>=6.0"]
+
+[tool.setuptools]
+packages = [
+  "runtime",
+  "runtime.configuration",
+  "runtime.schemas",
+  "runtime.schemas.agent_contracts",
+  "runtime.prompts",
+  "runtime.memory",
+  "runtime.tools",
+  "runtime.tools.mock",
+  "runtime.vector_store",
+  "runtime.retrieval",
+  "runtime.workflows",
+  "runtime.workflows.definitions",
+  "runtime.validation",
+  "runtime.monitoring",
+  "ai_option_runtime",
+  "ai_option_runtime.agents",
+  "ai_option_runtime.phase7",
+]
+
+[tool.setuptools.package-dir]
+runtime = "."
+ai_option_runtime = "src/ai_option_runtime"
+
+[tool.setuptools.package-data]
+"runtime.configuration" = ["*.yaml", "environments/*.yaml", "datasets/*.jsonl"]
+"runtime.prompts" = ["*.yaml", "sources/*.md"]
+"runtime.tools" = ["*.yaml"]
+"runtime.workflows" = ["*.yaml"]
+"runtime.validation" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,45 @@
+{
+  "registry_version": "1.0.0",
+  "providers": [
+    {
+      "provider_id": "historical.file",
+      "version": "1.0.0",
+      "capability": "historical_market_data",
+      "adapter_class": "ai_option_runtime.phase7.providers:HistoricalFileProvider",
+      "data_classes": ["bar", "quote"],
+      "permitted_agents": ["AGT-MKT-001", "AGT-VOL-001", "AGT-GRK-001"],
+      "required_authority": "observe",
+      "source_jurisdiction": "DATASET_MANIFEST_REQUIRED",
+      "timestamp_semantics": "EVENT_AND_RECEIPT_TIME_UTC",
+      "freshness_policy": {"max_age_seconds": 300, "max_future_skew_seconds": 0, "replay_uses_simulated_clock": true},
+      "access_mode": "local_file",
+      "network_permission": false,
+      "persistent_write_capability": false,
+      "broker_capability": false,
+      "order_capability": false,
+      "execution_capability": false,
+      "admission_status": "ADMITTED",
+      "audit_requirements": ["dataset_hash", "raw_evidence_hash", "provider_admission", "simulated_clock"]
+    },
+    {
+      "provider_id": "carry.mock",
+      "version": "1.0.0",
+      "capability": "rates_dividend_borrow_carry",
+      "adapter_class": "ai_option_runtime.phase7.providers:MockCarryProvider",
+      "data_classes": ["rate", "dividend_yield", "borrow_rate", "carry_rate"],
+      "permitted_agents": ["AGT-GRK-001", "AGT-VOL-001", "AGT-RSK-001"],
+      "required_authority": "observe",
+      "source_jurisdiction": "SYNTHETIC_TEST_ONLY",
+      "timestamp_semantics": "AS_OF_TIME_UTC",
+      "freshness_policy": {"max_age_seconds": 86400, "max_future_skew_seconds": 0, "replay_uses_simulated_clock": true},
+      "access_mode": "in_memory",
+      "network_permission": false,
+      "persistent_write_capability": false,
+      "broker_capability": false,
+      "order_capability": false,
+      "execution_capability": false,
+      "admission_status": "ADMITTED",
+      "audit_requirements": ["fixture_hash", "provider_admission", "simulated_clock"]
+    }
+  ]
+}

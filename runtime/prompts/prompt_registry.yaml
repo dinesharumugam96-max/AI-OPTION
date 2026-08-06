@@ -1,0 +1,16 @@
+{
+  "registry_version": "1.0.0",
+  "prompts": [
+    {"prompt_id":"CHIEF-PROMPT","version":"0.1.0","agent_id":"AGT-CHIEF-001","source_path":"agents/Chief_Agent/SYSTEM_PROMPT.md","sha256":"b5ff4ecce682032c39e984bce34052a40936f843ceb6a8b1d9a62b205a5294f9","status":"draft"},
+    {"prompt_id":"GREEKS-PROMPT","version":"0.1.0","agent_id":"AGT-GRK-001","source_path":"agents/Greeks_Agent/SYSTEM_PROMPT.md","sha256":"45953f04a6eca0a0c4bc621ce55f177c7bd03cf5f299e21169e107033acb9a75","status":"draft"},
+    {"prompt_id":"KNOWLEDGE-PROMPT","version":"0.1.0","agent_id":"AGT-KNW-001","source_path":"agents/Knowledge_Agent/SYSTEM_PROMPT.md","sha256":"512d087609835d75ca4a811f944c5d38550d3b1e370f771b7c6ea6f3c6beac53","status":"draft"},
+    {"prompt_id":"LEARNING-PROMPT","version":"0.1.0","agent_id":"AGT-LRN-001","source_path":"agents/Learning_Agent/SYSTEM_PROMPT.md","sha256":"b113e0ffad4f9c0fe39c2d54899e2b31a2475abadadecca47e442b0531252bfa","status":"draft"},
+    {"prompt_id":"MARKET-PROMPT","version":"0.1.0","agent_id":"AGT-MKT-001","source_path":"agents/Market_Agent/SYSTEM_PROMPT.md","sha256":"b757ce1e5fef194d31f3e2a690f88cf89949774f24e87b5843b260e425854f1c","status":"draft"},
+    {"prompt_id":"PORTFOLIO-PROMPT","version":"0.1.0","agent_id":"AGT-PRT-001","source_path":"agents/Portfolio_Agent/SYSTEM_PROMPT.md","sha256":"c1e61af131133902f4db66c17b9c9cba034079a30953a025a012a9dd87033943","status":"draft"},
+    {"prompt_id":"RESEARCH-PROMPT","version":"0.1.0","agent_id":"AGT-RES-001","source_path":"agents/Research_Agent/SYSTEM_PROMPT.md","sha256":"d9d2d0df5aef71370b88321832eeaa9261d5a1de32b4ccf6ad29795303ed5187","status":"draft"},
+    {"prompt_id":"RISK-PROMPT","version":"0.1.0","agent_id":"AGT-RSK-001","source_path":"agents/Risk_Agent/SYSTEM_PROMPT.md","sha256":"0d48762a92a80a6dadb7e3ad3d787279e77043764e05ec457b69575314f4ccc2","status":"draft"},
+    {"prompt_id":"STRATEGY-PROMPT","version":"0.1.0","agent_id":"AGT-STR-001","source_path":"agents/Strategy_Agent/SYSTEM_PROMPT.md","sha256":"229ff1e5a8fe388272f6ad5fa2e45fa4596ce186314607da754e1baefd94fe74","status":"draft"},
+    {"prompt_id":"TRADE-PLANNER-PROMPT","version":"0.1.0","agent_id":"AGT-PLN-001","source_path":"agents/Trade_Planner_Agent/SYSTEM_PROMPT.md","sha256":"4da9f8c03b0471966c7c3b6da099737fc556c097a69883ce8fde58df12e1d302","status":"draft"},
+    {"prompt_id":"VOLATILITY-PROMPT","version":"0.1.0","agent_id":"AGT-VOL-001","source_path":"agents/Volatility_Agent/SYSTEM_PROMPT.md","sha256":"197939383853b0ff1262af1e5e419d5b73528353595c4feb72ead6d9d16f541e","status":"draft"}
+  ]
+}

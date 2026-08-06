@@ -1,0 +1,9 @@
+{
+  "registry_version":"1.0.0",
+  "scope":"SYNTHETIC_TEST_ONLY",
+  "production_approval":false,
+  "strategy_manifest":{"manifest_id":"P7-STRATEGY-001","version":"1.0.0","approved":true,"allowed_strategy_ids":["defined-risk-call"],"ranking_weights":{"fit":1.0}},
+  "risk_policy":{"policy_id":"P7-RISK-001","version":"1.0.0","approved":true,"scope":{"environment":"SIMULATION_ONLY"},"limits":{"max_loss":{"max":1000.0,"severity":"veto","rule_id":"P7-RISK-MAX-LOSS"},"capital_required":{"max":5000.0,"severity":"review","rule_id":"P7-RISK-CAPITAL"}}},
+  "planning_manifest":{"manifest_id":"P7-PLANNING-001","version":"1.0.0","approved":true,"required_rules":["entry","exit","invalidation"],"human_approval_required":true,"allow_preliminary_review_plan":false},
+  "portfolio_policy":{"policy_id":"P7-PORTFOLIO-001","version":"1.0.0","approved":true,"minimum_cash":5000.0,"margin_limit":5000.0,"max_concentration":0.25,"prohibited_instruments":[]}
+}

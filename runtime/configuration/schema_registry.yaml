@@ -1,0 +1,32 @@
+{
+  "registry_version": "1.0.0",
+  "schemas": [
+    {"schema_id":"runtime.identity.scoped","version":"1.0.0","model":"runtime.schemas.identity:ScopedIdentity"},
+    {"schema_id":"runtime.identity.agent","version":"1.0.0","model":"runtime.schemas.identity:AgentIdentity"},
+    {"schema_id":"runtime.communication.envelope","version":"1.0.0","model":"runtime.schemas.envelope:MessageEnvelope"},
+    {"schema_id":"runtime.communication.request","version":"1.0.0","model":"runtime.schemas.communication:RequestPayload"},
+    {"schema_id":"runtime.communication.delegation","version":"1.0.0","model":"runtime.schemas.communication:DelegationPayload"},
+    {"schema_id":"runtime.authority.context","version":"1.0.0","model":"runtime.schemas.authority:AuthorityContext"},
+    {"schema_id":"runtime.lifecycle.record","version":"1.0.0","model":"runtime.schemas.lifecycle:LifecycleRecord"},
+    {"schema_id":"runtime.evidence.reference","version":"1.0.0","model":"runtime.schemas.evidence:EvidenceRef"},
+    {"schema_id":"runtime.result.agent","version":"1.0.0","model":"runtime.schemas.results:AgentResult"},
+    {"schema_id":"runtime.error.detail","version":"1.0.0","model":"runtime.schemas.errors:RuntimeErrorDetail"},
+    {"schema_id":"runtime.agent.input","version":"1.0.0","model":"runtime.schemas.agent_contracts:AgentInput"},
+    {"schema_id":"runtime.agent.output","version":"1.0.0","model":"runtime.schemas.agent_contracts:AgentOutput"},
+    {"schema_id":"runtime.agent.contract","version":"1.0.0","model":"runtime.schemas.agent_contracts:AgentContract"},
+    {"schema_id":"runtime.phase7.provider","version":"1.0.0","model":"runtime.schemas.phase7:ProviderSpec"},
+    {"schema_id":"runtime.phase7.instrument","version":"1.0.0","model":"runtime.schemas.phase7:InstrumentRecord"},
+    {"schema_id":"runtime.phase7.contract","version":"1.0.0","model":"runtime.schemas.phase7:ContractRecord"},
+    {"schema_id":"runtime.phase7.calendar","version":"1.0.0","model":"runtime.schemas.phase7:CalendarRecord"},
+    {"schema_id":"runtime.phase7.dataset","version":"1.0.0","model":"runtime.schemas.phase7:DatasetManifest"},
+    {"schema_id":"runtime.phase7.raw-market-evidence","version":"1.0.0","model":"runtime.schemas.phase7:RawMarketEvidence"},
+    {"schema_id":"runtime.phase7.replay","version":"1.0.0","model":"runtime.schemas.phase7:ReplayManifest"},
+    {"schema_id":"runtime.phase7.simulation-policy","version":"1.0.0","model":"runtime.schemas.phase7:SimulationPolicy"},
+    {"schema_id":"runtime.phase7.paper-order-intent","version":"1.0.0","model":"runtime.schemas.phase7:PaperOrderIntent"},
+    {"schema_id":"runtime.phase7.paper-fill","version":"1.0.0","model":"runtime.schemas.phase7:PaperFill"},
+    {"schema_id":"runtime.phase7.shadow-ledger-event","version":"1.0.0","model":"runtime.schemas.phase7:ShadowLedgerEvent"},
+    {"schema_id":"runtime.phase7.experiment","version":"1.0.0","model":"runtime.schemas.phase7:ExperimentManifest"},
+    {"schema_id":"runtime.phase7.evaluation","version":"1.0.0","model":"runtime.schemas.phase7:EvaluationResult"},
+    {"schema_id":"runtime.phase7.workflow-result","version":"1.0.0","model":"runtime.schemas.phase7:SimulationWorkflowResult"}
+  ]
+}

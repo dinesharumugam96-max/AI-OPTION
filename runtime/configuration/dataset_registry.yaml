@@ -1,0 +1,6 @@
+{
+  "registry_version": "1.0.0",
+  "datasets": [
+    {"dataset_id":"P7-SYNTH-MARKET-001","version":"1.0.0","content_hash":"136addba1090ef6ec3e44add983089dc3a5edb9036d68a1a2228695fe812fd09","provider_id":"historical.file","provider_version":"1.0.0","data_class":"synthetic_market_events","relative_path":"configuration/datasets/phase7_synthetic_market.jsonl","source_jurisdiction":"SYNTHETIC_TEST_ONLY","instrument_master_version":"1.0.0","contract_master_version":"1.0.0","calendar_version":"1.0.0","starts_at":"2026-01-05T14:30:00Z","ends_at":"2026-01-05T14:37:00Z","admission_status":"ADMITTED"}
+  ]
+}

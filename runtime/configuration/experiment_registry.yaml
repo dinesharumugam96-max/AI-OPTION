@@ -1,0 +1,6 @@
+{
+  "registry_version":"1.0.0",
+  "experiments":[
+    {"experiment_id":"P7-EXP-001","version":"1.0.0","admitted":true,"replay_id":"P7-REPLAY-001","simulation_policy_id":"P7-SIM-POLICY-001","model_manifest_id":"P7-MODEL-REFERENCE-001","initial_shadow_cash":100000.0,"expected_dataset_id":"P7-SYNTH-MARKET-001","expected_reference_versions":{"instrument_master":"1.0.0","contract_master":"1.0.0","calendar":"1.0.0"},"tags":["synthetic","offline","simulation-only"]}
+  ]
+}

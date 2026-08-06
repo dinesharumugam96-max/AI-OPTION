@@ -1,0 +1,6 @@
+{
+  "registry_version":"1.0.0",
+  "model_manifests":[
+    {"manifest_id":"P7-MODEL-REFERENCE-001","version":"1.0.0","approved":true,"models":[{"model_id":"BSM","version":"reference-1","exercise_styles":["EUROPEAN"],"iv_bounds":[0.000001,5.0],"iv_tolerance":0.00000001,"max_iterations":200,"greek_units":{"delta":"underlying_units","gamma":"delta_per_underlying_unit","theta":"currency_per_day","vega":"currency_per_volatility_point","rho":"currency_per_rate_point"}},{"model_id":"REALIZED_CLOSE_TO_CLOSE","version":"reference-1","return_type":"log","annualization":252,"minimum_prices":3}],"validation_fixture_ids":["P7-QNT-BSM-001","P7-QNT-RVOL-001"],"production_approval":false}
+  ]
+}

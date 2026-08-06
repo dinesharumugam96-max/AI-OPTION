@@ -1,0 +1,1 @@
+{"tools": {"adapter": "mock", "execution_enabled": false}, "memory": {"adapter": "in_memory"}, "retrieval": {"adapter": "in_memory"}}

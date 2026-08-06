@@ -1,0 +1,6 @@
+{
+  "registry_version":"1.0.0",
+  "policies":[
+    {"policy_id":"P7-SIM-POLICY-001","version":"1.0.0","approved":true,"fill_model_id":"DETERMINISTIC_LIMIT_V1","fill_model_version":"1.0.0","allowed_order_types":["LIMIT"],"slippage_bps":5.0,"fee_per_contract":0.65,"tax_rate":0.0,"latency_milliseconds":10,"partial_fill_ratio":1.0,"risk_max_age_seconds":300,"portfolio_max_age_seconds":300,"admitted_portfolio_decisions":["COMPATIBLE","COMPATIBLE_WITH_WARNINGS"],"broker_capability":false,"real_order_capability":false,"real_portfolio_mutation_capability":false,"execution_capability":false}
+  ]
+}

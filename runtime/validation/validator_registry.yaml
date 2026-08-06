@@ -1,0 +1,14 @@
+{
+  "registry_version":"1.0.0",
+  "validators":[
+    {"validator_id":"identity","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"schema","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"authority","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"lifecycle","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"scope","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"freshness","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"replay","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"terminality","version":"1.0.0","enabled":true,"fail_closed":true},
+    {"validator_id":"prohibited_actions","version":"1.0.0","enabled":true,"fail_closed":true}
+  ]
+}

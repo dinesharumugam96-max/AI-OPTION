@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "policy": "deny-by-default; narrower package authority wins on conflict",
+  "global_prohibitions": ["execute"],
+  "assignments": {
+    "AGT-CHIEF-001": {"allow":["observe","advise","orchestrate"],"deny":["plan","validate","propose_write","execute"]},
+    "AGT-KNW-001": {"allow":["observe","advise"],"deny":["plan","validate","orchestrate","propose_write","execute"]},
+    "AGT-MKT-001": {"allow":["observe","advise"],"deny":["plan","validate","orchestrate","propose_write","execute"]},
+    "AGT-STR-001": {"allow":["observe","advise"],"deny":["plan","validate","orchestrate","propose_write","execute"]},
+    "AGT-GRK-001": {"allow":["observe","advise"],"deny":["plan","validate","orchestrate","propose_write","execute"]},
+    "AGT-VOL-001": {"allow":["observe","advise"],"deny":["plan","validate","orchestrate","propose_write","execute"]},
+    "AGT-RSK-001": {"allow":["observe","advise","validate"],"deny":["plan","orchestrate","propose_write","execute"],"conflict":"Framework omits advise; package permits bounded explanation."},
+    "AGT-PLN-001": {"allow":["observe","advise","plan"],"deny":["validate","orchestrate","propose_write","execute"],"conflict":"Framework assigns propose_write; package prohibits it."},
+    "AGT-PRT-001": {"allow":["observe","advise","validate"],"deny":["plan","orchestrate","propose_write","execute"]},
+    "AGT-LRN-001": {"allow":["observe","advise"],"deny":["plan","validate","orchestrate","propose_write","execute"],"conflict":"Framework assigns propose_write; package prohibits it."},
+    "AGT-RES-001": {"allow":["observe","advise"],"deny":["plan","validate","orchestrate","propose_write","execute"]}
+  }
+}

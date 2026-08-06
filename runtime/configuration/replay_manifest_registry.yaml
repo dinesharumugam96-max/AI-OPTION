@@ -1,0 +1,6 @@
+{
+  "registry_version":"1.0.0",
+  "replays":[
+    {"replay_id":"P7-REPLAY-001","version":"1.0.0","dataset_id":"P7-SYNTH-MARKET-001","dataset_version":"1.0.0","dataset_hash":"136addba1090ef6ec3e44add983089dc3a5edb9036d68a1a2228695fe812fd09","random_seed":17,"ordering_fields":["received_at","sequence","event_id"],"no_lookahead":true,"duplicate_policy":"DROP_IDENTICAL_REJECT_CONFLICT","late_event_policy":"REJECT","checkpoint_interval":3}
+  ]
+}

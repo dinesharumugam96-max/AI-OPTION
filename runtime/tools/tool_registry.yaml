@@ -1,0 +1,27 @@
+{
+  "registry_version": "1.0.0",
+  "tools": [
+    {
+      "name":"mock.lookup","version":"1.0.0",
+      "description":"Read one deterministic mock record by key; use only for runtime tests and never for live market data.",
+      "input_schema":{"type":"object","properties":{"key":{"type":"string"}},"required":["key"],"additionalProperties":false},
+      "output_schema":{"type":"object"},"side_effect":"read_only","locality":"native","required_authority":"observe",
+      "allowed_agents":["AGT-CHIEF-001","AGT-KNW-001","AGT-MKT-001","AGT-STR-001","AGT-GRK-001","AGT-VOL-001","AGT-RSK-001","AGT-PLN-001","AGT-PRT-001","AGT-LRN-001","AGT-RES-001"],
+      "timeout_seconds":1.0,"max_result_bytes":10240,"handler":"runtime.tools.mock:lookup_record"
+    },
+    {
+      "name":"mock.draft","version":"1.0.0",
+      "description":"Create a reversible in-memory draft for guardrail tests; never persists or mutates a real portfolio.",
+      "input_schema":{"type":"object","properties":{"title":{"type":"string"}},"required":["title"],"additionalProperties":false},
+      "output_schema":{"type":"object"},"side_effect":"reversible_write","locality":"native","required_authority":"propose_write",
+      "allowed_agents":[],"timeout_seconds":1.0,"max_result_bytes":10240,"handler":"runtime.tools.mock:draft_record"
+    },
+    {
+      "name":"mock.notify","version":"1.0.0",
+      "description":"Model an irreversible notification for denial and approval tests; it never sends an actual message.",
+      "input_schema":{"type":"object","properties":{"recipient":{"type":"string"}},"required":["recipient"],"additionalProperties":false},
+      "output_schema":{"type":"object"},"side_effect":"irreversible_write","locality":"native","required_authority":"execute",
+      "allowed_agents":[],"timeout_seconds":1.0,"max_result_bytes":10240,"handler":"runtime.tools.mock:send_notification"
+    }
+  ]
+}

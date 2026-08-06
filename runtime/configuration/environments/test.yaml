@@ -1,0 +1,1 @@
+{"tools": {"adapter": "mock", "default_timeout_seconds": 1.0, "execution_enabled": false}, "memory": {"adapter": "in_memory", "session_ttl_seconds": 300}, "workflows": {"adapter": "in_memory", "max_steps": 8}}
