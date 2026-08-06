@@ -49,6 +49,18 @@ class AgentImplementationContractTests(unittest.TestCase):
                 self.assertIn(runtime.cancellation_contract, registered[agent_id]["outputs"])
                 self.assertNotIn("execute", runtime.operations)
 
+    def test_prompt_patch_versions_are_explicitly_bound(self):
+        registry = build_agent_registry()
+        self.assertEqual(registry["AGT-PRT-001"].prompt_version, "0.1.1")
+        self.assertEqual(registry["AGT-RES-001"].prompt_version, "0.1.1")
+        self.assertTrue(
+            all(
+                runtime.prompt_version == "0.1.0"
+                for agent_id, runtime in registry.items()
+                if agent_id not in {"AGT-PRT-001", "AGT-RES-001"}
+            )
+        )
+
     def test_design_sources_exist_for_every_implementation(self):
         repository_root = Path(__file__).resolve().parents[3]
         for agent_id, (_, _, design_folder) in IMPLEMENTATIONS.items():
