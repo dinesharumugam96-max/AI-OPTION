@@ -8,7 +8,7 @@ version = "0.3.0"
 description = "Governed options advisory runtime with deterministic offline paper simulation"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.10,<3"]
+dependencies = ["pydantic>=2.10,<3", "langgraph>=1.0,<2"]
 
 [project.optional-dependencies]
 yaml = ["PyYAML>=6.0"]
