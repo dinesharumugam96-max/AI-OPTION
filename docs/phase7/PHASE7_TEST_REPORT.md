@@ -13,6 +13,7 @@ Pytest also reported 35 passing subtests.
 | Pytest command | `python -m pytest runtime/tests -ra` |
 | Pytest result | PASS - 115 tests; 35 subtests; 0 failed; 0 skipped |
 | Unittest reconciliation | PASS - 115 tests |
+| Remote CI | PASS - Windows / Python 3.11 and 3.13, [Runtime tests run 42](https://github.com/dinesharumugam96-max/AI-OPTION/actions/runs/31077427199) |
 | Phase 5/6 baseline | 58 tests |
 | Phase 7 additions | 54 tests |
 | Prompt-remediation and LangGraph integration | 3 tests |

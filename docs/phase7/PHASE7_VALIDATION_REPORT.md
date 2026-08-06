@@ -8,11 +8,11 @@ experiment, and every prohibited real-world capability remains absent.
 
 | Validation gate | Actual result |
 |---|---|
-| Python in-memory compilation | PASS - 124 files |
-| Complete pytest suite | PASS - 112 passed, 0 failed, 0 skipped; 35 subtests passed |
-| Complete unittest suite | PASS - 112 passed |
+| Python in-memory compilation | PASS - 126 files |
+| Complete pytest suite | PASS - 115 passed, 0 failed, 0 skipped; 35 subtests passed |
+| Complete unittest suite | PASS - 115 passed |
 | PEP 517 wheel build | PASS - `ai_trading_runtime-0.3.0-py3-none-any.whl` |
-| Wheel SHA-256 | `2c0cbfddfc82b3f54a629226fd8c7eafb1dd34f24bce688e34149ec99fce4c72` |
+| Wheel SHA-256 | `bc23ea63b2da156218d8bd27e6658dcf0585e7fc9b279484af1ffdfa9dfc6041` |
 | Isolated wheel install/import | PASS - source resolved under the isolated target |
 | Installed smoke workflow | PASS - evaluation PASS, 11 agents, 11 prompts, 17 registries |
 | Registry-reference validation | PASS - all 17 configured references load and carry versions |
@@ -20,6 +20,10 @@ experiment, and every prohibited real-world capability remains absent.
 | Reference-data hash validation | PASS - Instrument/Contract/Calendar 1.0.0 |
 | Dataset hash validation | PASS - exact registered SHA-256 |
 | Prompt-integrity verification | PASS - 11/11 |
+| Prompt-version reconciliation | PASS - Portfolio and Research bound to explicit `0.1.1` prompt patches |
+| LangGraph deployment configuration | PASS - `ai_trading_copilot` graph resolves from `langgraph.json` |
+| LangGraph chat smoke test | PASS - evaluation PASS with simulation-only safety fields |
+| Authoritative GitHub Actions | PASS - Windows / Python 3.11 and 3.13, [run 42](https://github.com/dinesharumugam96-max/AI-OPTION/actions/runs/31077427199) |
 | Authority/lifecycle/firewall | PASS - forged execute authority rejected; illegal transitions covered |
 | Quantitative references | PASS - 5/5 |
 | Replay reproducibility | PASS - 9/9; identical replay hash across independent runs |
@@ -30,12 +34,14 @@ experiment, and every prohibited real-world capability remains absent.
 | Mutation entrypoint scan | PASS - 0 prohibited entrypoints |
 | Secret pattern/configuration scan | PASS - 0 findings |
 | Markdown structural validation | PASS - all 10 Phase 7 reports plus runtime README |
-| Git scope validation | PASS - changes restricted to `.github/`, `docs/`, and `runtime/` |
+| Git scope validation | PASS - changes limited to runtime, deployment configuration, CI and governance documentation |
 
 The first sandboxed pip build/install attempts could not write pip's user temp
 directory. Both required gates were rerun with the necessary temporary-directory
 permission and passed. Build, install and egg-info artifacts were then removed
-from the workspace. No remote CI result or independent approval is claimed.
+from the workspace. GitHub Actions independently reproduced the package tests
+and build on Python 3.11 and 3.13; no independent security, quantitative, or
+production approval is claimed.
 
 ## Deterministic reference evidence
 
