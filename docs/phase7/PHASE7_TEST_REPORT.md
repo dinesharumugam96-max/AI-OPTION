@@ -2,20 +2,20 @@
 
 ## Outcome
 
-Local execution passed: **112 collected, 112 passed, 0 failed, 0 skipped**.
-Pytest also reported 35 passing subtests and one non-failing cache warning caused
-by the restricted workspace environment.
+Local remediation execution passed: **115 collected, 115 passed, 0 failed, 0 skipped**.
+Pytest also reported 35 passing subtests.
 
 | Field | Actual result |
 |---|---|
 | Execution date | 2026-08-06 |
-| Platform | Python 3.14.6 on Windows |
+| Platform | Python 3.12.13 on Linux audit environment |
 | Runtime version | 0.3.0 |
-| Pytest command | `python -B -m pytest runtime/tests --disable-warnings -ra` |
-| Pytest result | PASS - 112 tests; 35 subtests; 0 failed; 0 skipped |
-| Unittest reconciliation | PASS - 112 tests |
+| Pytest command | `python -m pytest runtime/tests -ra` |
+| Pytest result | PASS - 115 tests; 35 subtests; 0 failed; 0 skipped |
+| Unittest reconciliation | PASS - 115 tests |
 | Phase 5/6 baseline | 58 tests |
 | Phase 7 additions | 54 tests |
+| Prompt-remediation and LangGraph integration | 3 tests |
 
 ## Phase 7 test distribution
 
@@ -47,5 +47,5 @@ by the restricted workspace environment.
   mutation entrypoint, execution capability or production-approval claim exists.
 
 The source design corpus contains 1,003 documented cases. This report claims
-only the 112 tests actually collected and executed, not one-to-one automation
+only the 115 tests actually collected and executed, not one-to-one automation
 or independent certification of that corpus.
