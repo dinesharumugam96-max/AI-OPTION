@@ -11,6 +11,7 @@ from .models import AgentTask
 class PortfolioAgent(AgentRuntime):
     agent_id = "AGT-PRT-001"
     prompt_id = "PORTFOLIO-PROMPT"
+    prompt_version = "0.1.1"
     output_contract = "PRT-OUT-PORTFOLIO-RESULT"
     error_contract = "PRT-OUT-ERROR"
     cancellation_contract = "PRT-OUT-CANCELLATION"
