@@ -1,6 +1,3 @@
-<<<<<<< Hgit add README.mdEAD
-Added README for master folder
-=======
 # AI Trading Copilot
 
 ## 1. Executive Overview
@@ -14,6 +11,15 @@ The AI Trading Copilot is a knowledge-driven trading intelligence system that tr
 **Target users:** Options traders, quantitative analysts, and AI engineers who need source-grounded trading intelligence grounded in canonical texts.
 
 **Long-term vision:** A self-improving AI trading copilot that can reason across the entire corpus of curated trading knowledge, provide auditable decision support, and adapt to new market data while maintaining strict adherence to its knowledge sources.
+
+### Current implementation status
+
+The executable source of truth is runtime version `0.3.0`. It contains all 11
+governed agent implementations, deterministic historical replay, Risk and
+Portfolio gates, and paper simulation. The LangGraph entry point is configured
+for LangSmith deployment, but the project remains simulation-only and is not
+approved for live trading. See the [repository-aligned project map](docs/PROJECT_MAP.md)
+and [Phase 7 validation report](docs/phase7/PHASE7_VALIDATION_REPORT.md).
 
 ---
 
@@ -502,8 +508,9 @@ Concepts are ranked by retrieval priority (1-5, where 1 is highest):
 | Master Knowledge Base | Synthesized reference documents | Complete |
 | Retrieval Engine | Query routing and document retrieval | Complete |
 | Reasoning Layer | Multi-source synthesis and conflict resolution | Complete |
-| Decision Engine | Trade selection and strategy recommendation | Partial |
-| User Interaction Layer | Natural language interface | Pending |
+| Decision Engine | Governed advisory and deterministic simulation | Complete for Phase 7 scope |
+| Multi-Agent Runtime | Eleven bounded agent implementations | Complete for Phase 7 scope |
+| User Interaction Layer | LangGraph chat entry point | Implemented; deployment binding pending |
 | Indian Market Adapter | NSE-specific knowledge mapping | Complete |
 
 ### 11.1 Data Ingestion
@@ -575,44 +582,21 @@ When AI agents modify this repository:
 
 ## 13. Development Roadmap
 
-### Phase 1: Knowledge Foundation
+| Phase | Scope | Current status |
+|---:|---|---|
+| 1 | Knowledge foundation | Complete |
+| 2 | Knowledge engineering and graph | Substantially complete |
+| 3 | AI architecture and governance | Complete for current scope |
+| 4 | Eleven-agent specifications | Complete; documents remain Draft-governed |
+| 5 | Runtime foundation | Implemented |
+| 6 | Eleven-agent runtime | Implemented |
+| 7 | Deterministic replay and paper simulation | Implemented; CI and LangSmith deployment validation in progress |
+| 8 | Live automation or broker integration | Not started and not authorized |
 
-**Completed:**
-- Extraction pipeline for 7 sources
-- Chapter enrichment workflow
-- Master document generation (9-13 documents per book)
-- Indian market knowledge base (15 modules)
-- Knowledge graph schema and cross-references
-- Retrieval rules and citation standards
-
-### Phase 2: RAG System
-
-**In Progress:**
-- `ai_architecture/` agent specification documents
-- Consolidated retrieval rules across all sources
-- Cross-source validation framework
-
-**Planned:**
-- Embedding model configuration
-- Vector store setup with master document priority
-- Multi-stage retrieval pipeline implementation
-- Citation-format structured output template
-
-### Phase 3: Trading Intelligence Engine
-
-**Planned:**
-- Consolidated decision engine across all sources
-- Strategy comparison and selection automation
-- Risk assessment automation
-- Cross-domain synthesis (TA + Options + Psychology)
-
-### Phase 4: Live Market Integration
-
-**Planned:**
-- Live market data feed integration
-- Real-time IV and Greeks calculation
-- Backtesting harness using master strategies
-- Paper trading and validation
+Current release sequence: prompt-registry reconciliation, green CI, LangGraph
+deployment, LangSmith trace validation, then independent security and
+quantitative review. Live orders, broker transmission, and real portfolio
+mutation remain outside the approved roadmap.
 
 ---
 
@@ -625,9 +609,10 @@ When AI agents modify this repository:
 | v0.3 | Multi-source Knowledge | All 7 books extracted, enriched, and mastered |
 | v0.4 | Indian Market Layer | NSE-specific knowledge base added |
 | v0.5 | Knowledge Graph | Cross-book concept mapping and retrieval rules |
+| Runtime 0.3.0 | Governed Simulation | Eleven agents, replay, validation and paper simulation |
 | v1.0 | AI Trading Copilot Prototype | RAG integration and agent deployment |
 
-**Current Version:** v0.5 Knowledge Foundation
+**Current executable version:** Runtime `0.3.0` — governed simulation only.
 
 ---
 
@@ -661,4 +646,4 @@ The Documentation Architect is responsible for README.md updates. All structural
 |------|--------|--------|
 | 2026-07-18 | Initial README creation | — |
 | 2026-07-18 | Upgraded to System Blueprint architecture document | — |
->>>>>>> fea0c41 (Reorganize AI Trading Copilot knowledge base architecture)
+| 2026-08-06 | Resolved merge conflict, reconciled runtime status and linked corrected project map | — |
