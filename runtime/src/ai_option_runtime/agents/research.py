@@ -31,6 +31,7 @@ class StaticResearchProvider:
 class ResearchAgent(AgentRuntime):
     agent_id = "AGT-RES-001"
     prompt_id = "RESEARCH-PROMPT"
+    prompt_version = "0.1.1"
     output_contract = "RES-OUT-RESEARCH-RESULT"
     error_contract = "RES-OUT-ERROR"
     cancellation_contract = "RES-OUT-CANCELLATION"

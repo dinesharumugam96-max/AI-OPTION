@@ -79,6 +79,27 @@ python -c "from ai_option_runtime import AdvisorySimulationWorkflow; print(Advis
 It returns a simulation evaluation only. No order is sent and no real portfolio
 is changed.
 
+## Run through LangGraph / LangSmith
+
+The repository root now contains `langgraph.json`. It exposes the compiled
+`ai_trading_copilot` graph from `ai_option_runtime.langgraph_app`. The graph is
+chat-compatible, but it deliberately runs only the admitted deterministic
+Phase 7 experiment; user text cannot alter providers, policies, contracts, Risk
+or Portfolio gates, or the no-execution firewall.
+
+From the repository root:
+
+```powershell
+Copy-Item .env.example .env
+# Add LANGSMITH_API_KEY to .env for local tracing; never commit .env.
+python -m pip install -e ".\runtime[test]"
+langgraph dev --no-browser
+```
+
+Deploy the `ai_trading_copilot` graph from the repository only after CI is
+green. Configure secrets in the LangSmith deployment environment rather than
+committing them to Git.
+
 Configuration files use the JSON subset of YAML. This keeps the default
 runtime dependency-light; installing the `yaml` extra additionally permits
 ordinary YAML syntax.

@@ -7,7 +7,7 @@
 > **Package Version:** v0.1.0 Draft  
 > **Status:** Draft  
 > **Agent-Spec Version:** v0.1.0 Draft  
-> **Prompt Version:** PORTFOLIO-PROMPT-v0.1.0 Draft  
+> **Prompt Version:** PORTFOLIO-PROMPT-v0.1.1 Draft  
 > **Test-Suite Version:** PORTFOLIO-TEST-v0.1.0 Draft  
 > **Runtime Status:** Not implemented  
 > **Test Execution Status:** NOT_EXECUTED  
@@ -38,7 +38,7 @@ This changelog records documentation changes for the four-file Portfolio Agent P
 | Component | Document ID | Version/status | Role |
 |---|---|---|---|
 | [AGENT_SPEC.md](AGENT_SPEC.md) | AGT-PRT-SPEC-001 | v0.1.0 Draft | Identity, mandate, contracts, guards, source/data governance, standards |
-| [SYSTEM_PROMPT.md](SYSTEM_PROMPT.md) | AGT-PRT-PROMPT-001 | PORTFOLIO-PROMPT-v0.1.0 Draft | Canonical prompt, trust boundary, variables, assembly rules |
+| [SYSTEM_PROMPT.md](SYSTEM_PROMPT.md) | AGT-PRT-PROMPT-001 | PORTFOLIO-PROMPT-v0.1.1 Draft | Canonical prompt, trust boundary, variables, assembly rules |
 | [TEST_CASES.md](TEST_CASES.md) | AGT-PRT-TEST-001 | PORTFOLIO-TEST-v0.1.0 Draft | Logical tests and coverage matrices |
 | [CHANGELOG.md](CHANGELOG.md) | AGT-PRT-CHANGE-001 | PORTFOLIO-CHANGE-v0.1.0 Draft | Package change record |
 
@@ -62,7 +62,18 @@ This changelog records documentation changes for the four-file Portfolio Agent P
 | Known Gaps | Unresolved conditions blocking approval or runtime |
 | Validation Status | Static review posture |
 
-## 6. Version v0.1.0
+## 6. Prompt patch v0.1.1
+
+### Fixed
+
+- Reconciled the canonical prompt SHA-256 registration after repository validation detected a stale registry value.
+- Separated prompt version binding from the unchanged Portfolio Agent runtime version.
+
+### Security
+
+- Confirmed that the prompt patch does not add broker access, execution authority, portfolio mutation, or order transmission.
+
+## 7. Version v0.1.0
 
 ### Added
 

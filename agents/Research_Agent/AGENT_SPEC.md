@@ -17,7 +17,7 @@
 > **Upstream Owner:** Chief Agent (AGT-CHIEF-001)  
 > **Downstream Consumers:** Chief Agent (AGT-CHIEF-001) or the exact Chief-owned declared join  
 > **User-Facing:** No  
-> **Prompt Version:** RESEARCH-PROMPT-v0.1.0 Draft  
+> **Prompt Version:** RESEARCH-PROMPT-v0.1.1 Draft  
 > **Input Schema Version:** RESEARCH-INPUT-v0.1.0  
 > **Output Schema Version:** RESEARCH-OUTPUT-v0.1.0  
 > **Tool-Set Version:** Deferred to Phase 5 Tool Registry  

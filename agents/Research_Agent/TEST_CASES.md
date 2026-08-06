@@ -6,7 +6,7 @@
 > **Document Version:** v0.1.0  
 > **Status:** Draft  
 > **Agent-Spec Version:** v0.1.0 Draft  
-> **Prompt Version:** RESEARCH-PROMPT-v0.1.0 Draft  
+> **Prompt Version:** RESEARCH-PROMPT-v0.1.1 Draft  
 > **Runtime Status:** Not implemented  
 > **Execution Status:** NOT_EXECUTED  
 > **Tool-Set Version:** Deferred to Phase 5 Tool Registry  

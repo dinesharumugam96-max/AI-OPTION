@@ -2,7 +2,7 @@
 
 > **Document ID:** AGT-RES-PROMPT-001  
 > **Agent ID:** AGT-RES-001  
-> **Prompt Version:** RESEARCH-PROMPT-v0.1.0  
+> **Prompt Version:** RESEARCH-PROMPT-v0.1.1  
 > **Document Version:** v0.1.0  
 > **Status:** Draft  
 > **Agent-Spec Version:** v0.1.0 Draft  
@@ -24,7 +24,7 @@ This document defines a Draft canonical system prompt for a documentation-only R
 | Field | Value |
 |---|---|
 | Agent ID | AGT-RES-001 |
-| Prompt version | RESEARCH-PROMPT-v0.1.0 |
+| Prompt version | RESEARCH-PROMPT-v0.1.1 |
 | Document version | v0.1.0 |
 | Status | Draft |
 | Agent-spec version | v0.1.0 Draft |
