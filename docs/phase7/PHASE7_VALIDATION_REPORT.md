@@ -12,7 +12,7 @@ experiment, and every prohibited real-world capability remains absent.
 | Complete pytest suite | PASS - 115 passed, 0 failed, 0 skipped; 35 subtests passed |
 | Complete unittest suite | PASS - 115 passed |
 | PEP 517 wheel build | PASS - `ai_trading_runtime-0.3.0-py3-none-any.whl` |
-| Wheel SHA-256 | `f06361074fdc204bee565c1f853928a9de28e2f83e6f7f9ca2cdc7154726f9ba` |
+| Wheel SHA-256 | `bc23ea63b2da156218d8bd27e6658dcf0585e7fc9b279484af1ffdfa9dfc6041` |
 | Isolated wheel install/import | PASS - source resolved under the isolated target |
 | Installed smoke workflow | PASS - evaluation PASS, 11 agents, 11 prompts, 17 registries |
 | Registry-reference validation | PASS - all 17 configured references load and carry versions |
