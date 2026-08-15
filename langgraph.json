@@ -11,6 +11,7 @@
     "trade_planner_agent": "ai_option_runtime.agents.trade_planner_graph:graph",
     "portfolio_agent": "ai_option_runtime.agents.portfolio_graph:graph",
     "learning_agent": "ai_option_runtime.agents.learning_graph:graph",
+    "research_agent": "ai_option_runtime.agents.research_graph:graph",
     "chief_agent": "ai_option_runtime.agents.chief_graph:graph"
   },
   "env": ".env"
