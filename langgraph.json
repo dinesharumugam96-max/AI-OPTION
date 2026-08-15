@@ -7,6 +7,7 @@
     "strategy_agent": "ai_option_runtime.agents.strategy_graph:graph",
     "risk_agent": "ai_option_runtime.agents.risk_graph:graph",
     "trade_planner_agent": "ai_option_runtime.agents.trade_planner_graph:graph",
+    "portfolio_agent": "ai_option_runtime.agents.portfolio_graph:graph",
     "chief_agent": "ai_option_runtime.agents.chief_graph:graph"
   },
   "env": ".env"
