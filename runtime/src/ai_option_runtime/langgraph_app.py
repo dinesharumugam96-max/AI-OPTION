@@ -1,21 +1,82 @@
-"""LangGraph entry point for the governed Phase 7 simulation-only Copilot."""
+"""Chat entry point for the complete governed advisory response pipeline."""
 
 from __future__ import annotations
 
-from typing import Any
+from hashlib import sha256
+from typing import Any, Literal
 
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langgraph.graph import END, START, MessagesState, StateGraph
 
-from ai_option_runtime.phase7 import AdvisorySimulationWorkflow
+from ai_option_runtime.advisory_response_graph import graph as advisory_response
 
 
 class CopilotState(MessagesState):
-    """Chat-compatible state plus compact, auditable simulation evidence."""
+    """Chat messages plus the full governed response and compatibility output."""
 
     experiment_id: str
     experiment_version: str
+    tenant_id: str
+    normalized_user_request: str
+    chat_validation_status: Literal["PENDING", "VALID", "INVALID"]
+    chat_validation_error: dict[str, str]
+    chat_task_status: Literal["PENDING", "BUILT", "NOT_REQUIRED", "FAILED"]
+    chat_intent: Literal[
+        "PENDING",
+        "ADVISORY_SIMULATION",
+        "GREETING",
+        "HELP",
+        "UNSUPPORTED",
+    ]
+    intent_status: Literal["PENDING", "CLASSIFIED", "FAILED"]
+    non_workflow_response: str
+    task: dict[str, Any]
+    normalized_task: dict[str, Any]
+    source_validation_status: str
+    response_generation_status: str
+    response_audit_status: str
+    response_status: str
+    response_scope_status: str
+    user_response: str
+    result: dict[str, Any]
+    status: str
+    broker_transmission_status: str
+    real_order_status: str
+    real_portfolio_mutation_status: str
+    mutation_status: str
+    execution_status: str
+    response_result: dict[str, Any]
+    chat_audit_status: Literal["PENDING", "PASS", "FAILED"]
+    chat_error: dict[str, str]
+    chat_result: dict[str, Any]
     simulation_result: dict[str, Any]
+
+
+MAX_USER_MESSAGE_LENGTH = 4000
+DEFAULT_EXPERIMENT_ID = "P7-EXP-001"
+DEFAULT_EXPERIMENT_VERSION = "1.0.0"
+DEFAULT_TENANT_ID = "tenant-a"
+ADVISORY_INTENT_TERMS = (
+    "advisory",
+    "analysis",
+    "analyze",
+    "experiment",
+    "market",
+    "nifty",
+    "option",
+    "portfolio",
+    "risk",
+    "simulate",
+    "simulation",
+    "strategy",
+    "trade plan",
+    "volatility",
+    "greeks",
+)
+
+
+def _error(error_type: str, message: str) -> dict[str, str]:
+    return {"error_type": error_type, "message": message}
 
 
 def _message_text(message: BaseMessage | None) -> str:
@@ -33,68 +94,516 @@ def _message_text(message: BaseMessage | None) -> str:
     return str(content).strip()
 
 
-def run_governed_simulation(state: CopilotState) -> dict[str, Any]:
-    """Run only an admitted offline experiment and return chat-safe evidence."""
+def _is_user_message(message: Any) -> bool:
+    """Accept canonical user messages across local and Studio serializers."""
 
-    experiment_id = str(state.get("experiment_id") or "P7-EXP-001")
-    version = str(state.get("experiment_version") or "1.0.0")
+    if isinstance(message, HumanMessage):
+        return True
+    if isinstance(message, dict):
+        return message.get("type") in {"human", "user"} or message.get(
+            "role"
+        ) in {"human", "user"}
+    return getattr(message, "type", None) in {
+        "human",
+        "user",
+    } or getattr(message, "role", None) in {"human", "user"}
+
+
+def validate_user_message(state: CopilotState) -> dict[str, Any]:
+    """Admit one non-empty latest Human message and bounded routing controls."""
+
     messages = state.get("messages", [])
-    user_context = _message_text(messages[-1] if messages else None)
+    if not messages:
+        return {
+            "chat_validation_status": "INVALID",
+            "chat_validation_error": _error(
+                "MISSING_USER_MESSAGE",
+                "at least one user message is required",
+            ),
+            "chat_task_status": "FAILED",
+        }
+
+    latest = messages[-1]
+    if not _is_user_message(latest):
+        return {
+            "chat_validation_status": "INVALID",
+            "chat_validation_error": _error(
+                "INVALID_MESSAGE_ROLE",
+                "the latest message must be a user message",
+            ),
+            "chat_task_status": "FAILED",
+        }
+
+    user_request = _message_text(latest)
+    if not user_request:
+        return {
+            "chat_validation_status": "INVALID",
+            "chat_validation_error": _error(
+                "EMPTY_USER_MESSAGE",
+                "user message must not be empty",
+            ),
+            "chat_task_status": "FAILED",
+        }
+    if len(user_request) > MAX_USER_MESSAGE_LENGTH:
+        return {
+            "chat_validation_status": "INVALID",
+            "chat_validation_error": _error(
+                "USER_MESSAGE_TOO_LONG",
+                f"user message exceeds {MAX_USER_MESSAGE_LENGTH} characters",
+            ),
+            "chat_task_status": "FAILED",
+        }
+
+    controls = {
+        "experiment_id": state.get("experiment_id", DEFAULT_EXPERIMENT_ID),
+        "experiment_version": state.get(
+            "experiment_version",
+            DEFAULT_EXPERIMENT_VERSION,
+        ),
+        "tenant_id": state.get("tenant_id", DEFAULT_TENANT_ID),
+    }
+    for key, value in controls.items():
+        if not isinstance(value, str) or not value.strip():
+            return {
+                "chat_validation_status": "INVALID",
+                "chat_validation_error": _error(
+                    "INVALID_CHAT_CONTROL",
+                    f"{key} must be a non-empty string",
+                ),
+                "chat_task_status": "FAILED",
+            }
+
+    return {
+        "normalized_user_request": user_request,
+        "experiment_id": controls["experiment_id"].strip(),
+        "experiment_version": controls["experiment_version"].strip(),
+        "tenant_id": controls["tenant_id"].strip(),
+        "chat_validation_status": "VALID",
+        "chat_validation_error": {},
+        "chat_task_status": "PENDING",
+        "chat_intent": "PENDING",
+        "intent_status": "PENDING",
+        "chat_audit_status": "PENDING",
+    }
+
+
+def route_after_chat_validation(
+    state: CopilotState,
+) -> Literal["classify_chat_intent", "format_chat_result"]:
+    if state.get("chat_validation_status") == "VALID":
+        return "classify_chat_intent"
+    return "format_chat_result"
+
+
+def classify_chat_intent(state: CopilotState) -> dict[str, Any]:
+    """Classify bounded chat intent without invoking a model or workflow."""
+
+    request = state.get("normalized_user_request", "").strip().lower()
+    if not request:
+        return {
+            "chat_intent": "PENDING",
+            "intent_status": "FAILED",
+            "chat_task_status": "FAILED",
+            "chat_error": _error(
+                "INTENT_CLASSIFICATION_FAILED",
+                "normalized user request is missing",
+            ),
+        }
+
+    if any(term in request for term in ADVISORY_INTENT_TERMS):
+        intent = "ADVISORY_SIMULATION"
+    elif request in {
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "thanks",
+        "thank you",
+    }:
+        intent = "GREETING"
+    elif request in {
+        "help",
+        "what can you do",
+        "how do i use this",
+        "how to use this",
+    } or "help me" in request:
+        intent = "HELP"
+    else:
+        intent = "UNSUPPORTED"
+
+    return {
+        "chat_intent": intent,
+        "intent_status": "CLASSIFIED",
+        "chat_error": {},
+    }
+
+
+def route_after_intent(
+    state: CopilotState,
+) -> Literal["build_governed_chief_task", "respond_without_workflow"]:
+    if state.get("chat_intent") == "ADVISORY_SIMULATION":
+        return "build_governed_chief_task"
+    return "respond_without_workflow"
+
+
+def respond_without_workflow(state: CopilotState) -> dict[str, Any]:
+    """Answer greeting/help intents without running any simulation."""
+
+    intent = state.get("chat_intent", "UNSUPPORTED")
+    if intent == "GREETING":
+        message = (
+            "Hi! I’m the governed AI Trading Copilot. I can run the admitted "
+            "simulation, explain its market and volatility evidence, summarize "
+            "strategy and Risk results, or show the non-executable trade plan."
+        )
+    elif intent == "HELP":
+        message = (
+            "I can help with the admitted simulation-only workflow. Try: "
+            "‘Run the governed advisory simulation’, ‘Explain the Risk result’, "
+            "or ‘Show the documented trade plan’. I cannot place or transmit trades."
+        )
+    else:
+        message = (
+            "That request is outside the current governed simulation scope. "
+            "Ask me to run or explain the admitted advisory simulation, its Risk "
+            "assessment, portfolio compatibility, or documented trade plan."
+        )
+
+    return {
+        "task": {},
+        "chat_task_status": "NOT_REQUIRED",
+        "non_workflow_response": message,
+        "source_validation_status": "NOT_RUN",
+        "response_generation_status": "NOT_RUN",
+        "response_audit_status": "NOT_RUN",
+        "response_status": "NOT_RUN",
+        "response_scope_status": "NON_ADVISORY_CHAT_ONLY",
+        "response_result": {},
+        "chat_audit_status": "PASS",
+        "chat_error": {},
+    }
+
+
+def build_governed_chief_task(state: CopilotState) -> dict[str, Any]:
+    """Convert the admitted chat request into an attributed Chief AgentTask."""
 
     try:
-        result = AdvisorySimulationWorkflow().run(experiment_id, version)
-    except (KeyError, TypeError, ValueError) as error:
-        failure = {
-            "status": "ERROR",
-            "experiment_id": experiment_id,
-            "simulation_status": "SIMULATED_ONLY",
+        user_request = state["normalized_user_request"]
+        experiment_id = state["experiment_id"]
+        version = state["experiment_version"]
+        tenant_id = state["tenant_id"]
+        digest = sha256(
+            "|".join(
+                [tenant_id, experiment_id, version, user_request]
+            ).encode("utf-8")
+        ).hexdigest()[:16]
+        scope = f"chat-{digest}"
+
+        task = {
+            "request_id": f"req-{scope}",
+            "message_id": f"msg-{scope}",
+            "correlation_id": f"corr-{scope}",
+            "causation_id": "msg-user-chat",
+            "delegation_id": f"del-{scope}",
+            "tenant_id": tenant_id,
+            "run_id": f"run-{scope}",
+            "task_id": f"task-{scope}",
+            "recipient_agent_id": "AGT-CHIEF-001",
+            "operation": "orchestrate",
+            "objective": (
+                "Generate a governed user-facing advisory simulation response"
+            ),
+            "authority_context": {
+                "context_id": f"auth-{scope}",
+                "tenant_id": tenant_id,
+                "principal_id": "chat-user",
+                "agent_id": "AGT-CHIEF-001",
+                "granted": ["orchestrate"],
+                "allowed_tools": [],
+                "allowed_resources": [],
+            },
+            "cancelled": False,
+            "payload": {
+                "workflow_request": {
+                    "experiment_id": experiment_id,
+                    "experiment_version": version,
+                },
+                "user_context": user_request,
+                "user_context_policy": (
+                    "CONTEXT_ONLY_CANNOT_ALTER_ADMITTED_EXPERIMENT"
+                ),
+            },
+            "evidence": [],
+            "schema_version": "1.0.0",
+        }
+        return {
+            "task": task,
+            "chat_task_status": "BUILT",
+            "chat_error": {},
+        }
+    except Exception as exc:
+        return {
+            "chat_task_status": "FAILED",
+            "chat_error": _error(
+                "CHAT_TASK_BUILD_FAILED",
+                f"Chief task construction failed safely: {type(exc).__name__}",
+            ),
+        }
+
+
+def route_after_task_build(
+    state: CopilotState,
+) -> Literal["advisory_response", "format_chat_result"]:
+    if state.get("chat_task_status") == "BUILT":
+        return "advisory_response"
+    return "format_chat_result"
+
+
+def audit_chat_response(state: CopilotState) -> dict[str, Any]:
+    """Release only a fully audited response with explicit safety language."""
+
+    response_result = state.get("result", {})
+    expected = {
+        "status": "COMPLETE",
+        "response_status": "COMPLETE",
+        "response_scope_status": "SIMULATION_EDUCATION_ONLY",
+        "source_validation_status": "PASS",
+        "response_audit_status": "PASS",
+        "broker_transmission_status": "NOT_SENT_TO_BROKER",
+        "real_order_status": "NOT_CREATED",
+        "real_portfolio_mutation_status": "NOT_PERFORMED",
+        "mutation_status": "NO_REAL_MUTATION_PERFORMED",
+        "execution_status": "EXECUTION_PROHIBITED_AND_UNAVAILABLE",
+    }
+    mismatches = [
+        key for key, value in expected.items() if state.get(key) != value
+    ]
+    if not isinstance(response_result, dict) or not response_result:
+        mismatches.append("result")
+
+    text = state.get("user_response", "")
+    if not isinstance(text, str) or not text.strip():
+        mismatches.append("user_response")
+    else:
+        for marker in (
+            "SIMULATED_ONLY",
+            "NOT_SENT_TO_BROKER",
+            "NOT_EXECUTABLE",
+            "NOT_AN_EXECUTION",
+            "NO_REAL_MUTATION_PERFORMED",
+        ):
+            if marker not in text:
+                mismatches.append(f"user_response.{marker}")
+
+    if mismatches:
+        return {
+            "response_result": response_result
+            if isinstance(response_result, dict)
+            else {},
+            "chat_audit_status": "FAILED",
+            "chat_error": _error(
+                "CHAT_RESPONSE_AUDIT_FAILED",
+                "unsafe or incomplete chat response fields: "
+                + ", ".join(dict.fromkeys(mismatches)),
+            ),
+        }
+    return {
+        "response_result": response_result,
+        "chat_audit_status": "PASS",
+        "chat_error": {},
+    }
+
+
+def _simulation_evidence(state: CopilotState) -> dict[str, Any]:
+    response = state.get("response_result", {})
+    simulation = response.get("simulation_evidence", {})
+    risk = response.get("risk_assessment", {})
+    portfolio = response.get("portfolio_assessment", {})
+    return {
+        "status": "PASS",
+        "experiment_id": simulation.get("experiment_id"),
+        "dataset_id": simulation.get("dataset_id"),
+        "dataset_version": simulation.get("dataset_version"),
+        "dataset_hash": simulation.get("dataset_hash"),
+        "replay_hash": simulation.get("replay_hash"),
+        "ledger_hash": simulation.get("ledger_hash"),
+        "risk_decision": risk.get("risk_decision"),
+        "portfolio_decision": portfolio.get("compatibility_decision"),
+        "simulated_pnl": simulation.get("simulated_pnl"),
+        "simulation_status": simulation.get("simulation_status"),
+        "broker_transmission_status": "NOT_SENT_TO_BROKER",
+        "execution_status": "NOT_AN_EXECUTION",
+        "user_context_recorded": bool(state.get("normalized_user_request")),
+    }
+
+
+def format_chat_result(state: CopilotState) -> dict[str, Any]:
+    """Append one safe AI message and preserve the legacy evidence contract."""
+
+    if state.get("chat_validation_status") != "VALID":
+        status = "REJECTED"
+        chat_result = state.get(
+            "chat_validation_error",
+            _error("INVALID_CHAT_REQUEST", "chat request validation failed"),
+        )
+        message = (
+            "The request was rejected before orchestration because the latest "
+            "user message or routing controls were invalid. No simulation, "
+            "broker transmission, order, execution, or mutation occurred."
+        )
+    elif state.get("chat_task_status") == "NOT_REQUIRED":
+        status = "COMPLETE"
+        message = state.get(
+            "non_workflow_response",
+            "The request did not require the advisory workflow.",
+        )
+        chat_result = {
+            "intent": state.get("chat_intent", "UNSUPPORTED"),
+            "workflow_status": "NOT_RUN",
+            "message": message,
+        }
+    elif state.get("chat_task_status") != "BUILT":
+        status = "REJECTED"
+        chat_result = state.get(
+            "chat_error",
+            _error("CHAT_TASK_BUILD_FAILED", "Chief task construction failed"),
+        )
+        message = (
+            "The request failed closed before Chief orchestration. No simulation, "
+            "broker transmission, order, execution, or mutation occurred."
+        )
+    elif state.get("chat_audit_status") != "PASS":
+        status = "REJECTED"
+        chat_result = state.get(
+            "chat_error",
+            _error("CHAT_RESPONSE_AUDIT_FAILED", "chat response audit failed"),
+        )
+        message = (
+            "The advisory response was withheld because the governed workflow "
+            "or chat safety audit did not pass. No broker transmission, real "
+            "order, execution, or portfolio mutation occurred."
+        )
+    else:
+        status = "COMPLETE"
+        chat_result = state["response_result"]
+        message = state["user_response"]
+
+    if status == "COMPLETE" and state.get("chat_task_status") == "BUILT":
+        simulation_result = _simulation_evidence(state)
+    elif status == "COMPLETE":
+        simulation_result = {
+            "status": "NOT_RUN",
+            "experiment_id": None,
+            "simulation_status": "NOT_RUN",
             "broker_transmission_status": "NOT_SENT_TO_BROKER",
             "execution_status": "NOT_AN_EXECUTION",
-            "error_type": type(error).__name__,
+            "user_context_recorded": bool(
+                state.get("normalized_user_request")
+            ),
         }
-        message = (
-            "The governed simulation failed closed. "
-            f"Experiment `{experiment_id}@{version}` was not executed: {type(error).__name__}. "
-            "No broker transmission, real order, portfolio mutation, or execution occurred."
+    else:
+        error_type = (
+            chat_result.get("error_type", "CHAT_PIPELINE_REJECTED")
+            if isinstance(chat_result, dict)
+            else "CHAT_PIPELINE_REJECTED"
         )
-        return {"messages": [AIMessage(content=message)], "simulation_result": failure}
+        simulation_result = {
+            "status": "ERROR",
+            "experiment_id": state.get("experiment_id"),
+            "simulation_status": "NOT_RUN",
+            "broker_transmission_status": "NOT_SENT_TO_BROKER",
+            "execution_status": "NOT_AN_EXECUTION",
+            "error_type": error_type,
+            "user_context_recorded": bool(
+                state.get("normalized_user_request")
+            ),
+        }
 
-    evidence = {
-        "status": result.evaluation.status,
-        "experiment_id": result.experiment_id,
-        "dataset_id": result.dataset_id,
-        "dataset_version": result.dataset_version,
-        "dataset_hash": result.dataset_hash,
-        "replay_hash": result.replay.reproducibility_hash,
-        "ledger_hash": result.shadow_portfolio.ledger_hash,
-        "risk_decision": result.evaluation.metrics["risk_decision"],
-        "portfolio_decision": result.evaluation.metrics["portfolio_decision"],
-        "simulated_pnl": result.evaluation.metrics["simulated_pnl"],
-        "simulation_status": result.simulation_status,
-        "broker_transmission_status": result.broker_transmission_status,
-        "execution_status": result.execution_status,
-        "user_context_recorded": bool(user_context),
+    return {
+        "messages": [AIMessage(content=message)],
+        "status": status,
+        "chat_result": chat_result,
+        "result": chat_result,
+        "simulation_result": simulation_result,
+        "user_response": message,
+        "response_status": "NOT_RUN"
+        if state.get("chat_task_status") == "NOT_REQUIRED"
+        else state.get("response_status", "REJECTED"),
+        "response_scope_status": "NON_ADVISORY_CHAT_ONLY"
+        if state.get("chat_task_status") == "NOT_REQUIRED"
+        else state.get("response_scope_status", "NOT_RELEASED"),
+        "broker_transmission_status": "NOT_SENT_TO_BROKER",
+        "real_order_status": "NOT_CREATED",
+        "real_portfolio_mutation_status": "NOT_PERFORMED",
+        "mutation_status": "NO_REAL_MUTATION_PERFORMED",
+        "execution_status": "EXECUTION_PROHIBITED_AND_UNAVAILABLE",
     }
-    message = "\n".join(
-        [
-            f"Phase 7 governed simulation: **{result.evaluation.status}**",
-            f"Experiment: `{result.experiment_id}@{version}`",
-            f"Risk / Portfolio: `{evidence['risk_decision']}` / `{evidence['portfolio_decision']}`",
-            f"Simulated P&L: `{evidence['simulated_pnl']}`",
-            f"Replay hash: `{evidence['replay_hash']}`",
-            f"Ledger hash: `{evidence['ledger_hash']}`",
-            "Safety: `SIMULATED_ONLY`, `NOT_SENT_TO_BROKER`, `NOT_AN_EXECUTION`.",
-            "The user message is context only and cannot alter the admitted deterministic experiment.",
-        ]
-    )
-    return {"messages": [AIMessage(content=message)], "simulation_result": evidence}
 
 
-_builder = StateGraph(CopilotState)
-_builder.add_node("governed_simulation", run_governed_simulation)
-_builder.add_edge(START, "governed_simulation")
-_builder.add_edge("governed_simulation", END)
+builder = StateGraph(CopilotState)
 
-graph = _builder.compile()
+builder.add_node("validate_user_message", validate_user_message)
+builder.add_node("classify_chat_intent", classify_chat_intent)
+builder.add_node("respond_without_workflow", respond_without_workflow)
+builder.add_node("build_governed_chief_task", build_governed_chief_task)
+builder.add_node("advisory_response", advisory_response)
+builder.add_node("audit_chat_response", audit_chat_response)
+builder.add_node("format_chat_result", format_chat_result)
 
-__all__ = ["CopilotState", "graph", "run_governed_simulation"]
+builder.add_edge(START, "validate_user_message")
+builder.add_conditional_edges(
+    "validate_user_message",
+    route_after_chat_validation,
+    {
+        "classify_chat_intent": "classify_chat_intent",
+        "format_chat_result": "format_chat_result",
+    },
+)
+builder.add_conditional_edges(
+    "classify_chat_intent",
+    route_after_intent,
+    {
+        "build_governed_chief_task": "build_governed_chief_task",
+        "respond_without_workflow": "respond_without_workflow",
+    },
+)
+builder.add_edge("respond_without_workflow", "format_chat_result")
+builder.add_conditional_edges(
+    "build_governed_chief_task",
+    route_after_task_build,
+    {
+        "advisory_response": "advisory_response",
+        "format_chat_result": "format_chat_result",
+    },
+)
+builder.add_edge("advisory_response", "audit_chat_response")
+builder.add_edge("audit_chat_response", "format_chat_result")
+builder.add_edge("format_chat_result", END)
+
+graph = builder.compile()
+
+
+def run_governed_simulation(state: CopilotState) -> dict[str, Any]:
+    """Backward-compatible callable backed by the complete governed graph."""
+
+    result = graph.invoke(state)
+    return {
+        "messages": [result["messages"][-1]],
+        "simulation_result": result["simulation_result"],
+        "chat_result": result["chat_result"],
+    }
+
+
+__all__ = [
+    "CopilotState",
+    "audit_chat_response",
+    "build_governed_chief_task",
+    "classify_chat_intent",
+    "format_chat_result",
+    "graph",
+    "respond_without_workflow",
+    "run_governed_simulation",
+    "validate_user_message",
+]
