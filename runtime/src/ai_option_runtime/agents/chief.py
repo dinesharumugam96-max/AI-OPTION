@@ -23,6 +23,13 @@ class ChiefAgent(AgentRuntime):
         super().__init__(**kwargs)
         self.specialists = specialists or {}
 
+    def admit_orchestration(self, task: AgentTask) -> None:
+        """Apply the Chief runtime admission boundary without starting a join."""
+
+        self._admit(task)
+        if task.cancelled:
+            raise PermissionError("cancelled Chief task cannot start orchestration")
+
     def handle(self, task: AgentTask):
         results: list[AgentResult] = []
         optional_agents: set[str] = set()
