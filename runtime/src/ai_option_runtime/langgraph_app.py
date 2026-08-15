@@ -9,6 +9,10 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langgraph.graph import END, START, MessagesState, StateGraph
 
 from ai_option_runtime.advisory_response_graph import graph as advisory_response
+from ai_option_runtime.chat_observability import (
+    finalize_observability,
+    initialize_observability,
+)
 
 
 class CopilotState(MessagesState):
@@ -50,6 +54,12 @@ class CopilotState(MessagesState):
     chat_error: dict[str, str]
     chat_result: dict[str, Any]
     simulation_result: dict[str, Any]
+    trace_context: dict[str, Any]
+    trace_tags: list[str]
+    audit_events: list[dict[str, Any]]
+    trace_summary: dict[str, Any]
+    langsmith_trace: dict[str, Any]
+    observability_status: str
 
 
 MAX_USER_MESSAGE_LENGTH = 4000
@@ -544,6 +554,7 @@ def format_chat_result(state: CopilotState) -> dict[str, Any]:
 
 builder = StateGraph(CopilotState)
 
+builder.add_node("initialize_observability", initialize_observability)
 builder.add_node("validate_user_message", validate_user_message)
 builder.add_node("classify_chat_intent", classify_chat_intent)
 builder.add_node("respond_without_workflow", respond_without_workflow)
@@ -551,8 +562,10 @@ builder.add_node("build_governed_chief_task", build_governed_chief_task)
 builder.add_node("advisory_response", advisory_response)
 builder.add_node("audit_chat_response", audit_chat_response)
 builder.add_node("format_chat_result", format_chat_result)
+builder.add_node("finalize_observability", finalize_observability)
 
-builder.add_edge(START, "validate_user_message")
+builder.add_edge(START, "initialize_observability")
+builder.add_edge("initialize_observability", "validate_user_message")
 builder.add_conditional_edges(
     "validate_user_message",
     route_after_chat_validation,
@@ -580,7 +593,8 @@ builder.add_conditional_edges(
 )
 builder.add_edge("advisory_response", "audit_chat_response")
 builder.add_edge("audit_chat_response", "format_chat_result")
-builder.add_edge("format_chat_result", END)
+builder.add_edge("format_chat_result", "finalize_observability")
+builder.add_edge("finalize_observability", END)
 
 graph = builder.compile()
 
