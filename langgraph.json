@@ -4,6 +4,7 @@
     "ai_trading_copilot": "ai_option_runtime.langgraph_app:graph",
     "advisory_workflow": "ai_option_runtime.visible_workflow_graph:graph",
     "chief_advisory_workflow": "ai_option_runtime.chief_advisory_graph:graph",
+    "advisory_response": "ai_option_runtime.advisory_response_graph:graph",
     "knowledge_agent": "ai_option_runtime.agents.knowledge_graph:graph",
     "market_agent": "ai_option_runtime.agents.market_graph:graph",
     "strategy_agent": "ai_option_runtime.agents.strategy_graph:graph",
