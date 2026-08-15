@@ -261,11 +261,11 @@ class ChiefKnowledgeGraphGovernanceTests(unittest.TestCase):
 
         self.assertEqual(
             config["graphs"]["knowledge_agent"],
-            "./runtime/src/ai_option_runtime/agents/knowledge_graph.py:graph",
+            "ai_option_runtime.agents.knowledge_graph:graph",
         )
         self.assertEqual(
             config["graphs"]["chief_agent"],
-            "./runtime/src/ai_option_runtime/agents/chief_graph.py:graph",
+            "ai_option_runtime.agents.chief_graph:graph",
         )
 
 
