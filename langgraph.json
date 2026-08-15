@@ -6,6 +6,7 @@
     "market_agent": "ai_option_runtime.agents.market_graph:graph",
     "strategy_agent": "ai_option_runtime.agents.strategy_graph:graph",
     "greeks_agent": "ai_option_runtime.agents.greeks_graph:graph",
+    "volatility_agent": "ai_option_runtime.agents.volatility_graph:graph",
     "risk_agent": "ai_option_runtime.agents.risk_graph:graph",
     "trade_planner_agent": "ai_option_runtime.agents.trade_planner_graph:graph",
     "portfolio_agent": "ai_option_runtime.agents.portfolio_graph:graph",
