@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "KNW-SRC-002",
+  "manifest_version": "2026.08.1",
+  "tenant_id": "tenant-a",
+  "approved": true,
+  "embedding_model_version": "hashing-64-v1",
+  "groups": [
+    {
+      "group_id": "global-master",
+      "root": "knowledge_base/master",
+      "glob": "*.md",
+      "source_version": "2026.08.1",
+      "status": "approved",
+      "corpus": "master",
+      "acl": ["education"],
+      "expected_file_count": 10,
+      "tree_sha256": "77f8fe3641f3658f68e1bceccbfb397ab3c9e365037400a57373ee31880dd753"
+    },
+    {
+      "group_id": "knowledge-graph",
+      "root": "knowledge_base/Knowledge_graph",
+      "glob": "*.md",
+      "source_version": "2026.08.1",
+      "status": "approved",
+      "corpus": "knowledge_graph",
+      "acl": ["education"],
+      "expected_file_count": 5,
+      "tree_sha256": "3d5e66fbb49fc361dcf5b7378b5444ea3859a2a2372094fe33672135c22e09cd"
+    },
+    {
+      "group_id": "book-masters",
+      "root": "books",
+      "glob": "*/masters/*.md",
+      "source_version": "2026.08.1",
+      "status": "approved",
+      "corpus": "book_master",
+      "acl": ["education"],
+      "expected_file_count": 67,
+      "tree_sha256": "0794f606c37e4cf06733c4b19f2df34a221d5ca96925fab206d8543605896aa9"
+    }
+  ]
+}

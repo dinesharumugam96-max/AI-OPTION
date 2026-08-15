@@ -30,7 +30,18 @@ class KnowledgeAgent(AgentRuntime):
         if manifest.get("tenant_id") not in {None, task.tenant_id}:
             raise PermissionError("source manifest tenant mismatch")
         if self.retrieval is None:
-            return self.partial(task, {"knowledge_status": "RETRIEVAL_ABSTENTION", "query": query, "claim_groups": [], "citation_package": []}, missing=("registered retrieval adapter",))
+            return self.partial(
+                task,
+                {
+                    "knowledge_status": "RETRIEVAL_ABSTENTION",
+                    "knowledge_snapshot_version": "UNAVAILABLE",
+                    "knowledge_snapshot_hash": "UNAVAILABLE",
+                    "query": query,
+                    "claim_groups": [],
+                    "citation_package": [],
+                },
+                missing=("registered retrieval adapter",),
+            )
         request = RetrievalQuery(
             query_id=task.request_id,
             tenant_id=task.tenant_id,
@@ -44,6 +55,16 @@ class KnowledgeAgent(AgentRuntime):
         retrieved = self.retrieval.retrieve(request)
         data = {
             "knowledge_status": "SOURCE_ABSTENTION" if retrieved.abstained else "GROUNDED",
+            "knowledge_snapshot_version": getattr(
+                self.retrieval,
+                "knowledge_snapshot_version",
+                "UNVERSIONED",
+            ),
+            "knowledge_snapshot_hash": getattr(
+                self.retrieval,
+                "knowledge_snapshot_hash",
+                "UNAVAILABLE",
+            ),
             "normalized_query": query,
             "grounded_context": retrieved.context,
             "claim_groups": [{"claim_group_id": f"claim-{index + 1}", "evidence_id": item.evidence_id, "source_id": item.provenance.source_id} for index, item in enumerate(retrieved.evidence)],
