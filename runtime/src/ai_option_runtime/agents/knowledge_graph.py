@@ -6,8 +6,8 @@ from langgraph.graph import END, START, StateGraph
 
 from ai_option_runtime.retrieval_factory import build_retrieval_pipeline
 
-from .knowledge import KnowledgeAgent
-from .models import AgentTask
+from ai_option_runtime.agents.knowledge import KnowledgeAgent
+from ai_option_runtime.agents.models import AgentTask
 
 
 class KnowledgeGraphState(TypedDict, total=False):

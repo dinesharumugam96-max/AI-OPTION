@@ -7,7 +7,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage
 from langgraph.graph import END, START, MessagesState, StateGraph
 
-from .phase7 import AdvisorySimulationWorkflow
+from ai_option_runtime.phase7 import AdvisorySimulationWorkflow
 
 
 class CopilotState(MessagesState):

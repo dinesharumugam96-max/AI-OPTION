@@ -75,7 +75,18 @@ class ChiefAgent(AgentRuntime):
             decision = result.data.get("risk_decision")
             if decision == "VETO":
                 risk_vetoes.append(result.result_id)
-            result_register.append({"agent_id": result.agent_id, "result_id": result.result_id, "status": result.status.value, "output_kind": result.output_kind, "warnings": list(result.warnings), "missing": list(result.missing), "data": result.data})
+            result_register.append({
+                "agent_id": result.agent_id,
+                "result_id": result.result_id,
+                "status": result.status.value,
+                "output_kind": result.output_kind,
+                "warnings": list(result.warnings),
+                "missing": list(result.missing),
+                "error": result.error.model_dump(mode="json") if result.error is not None else None,
+                "evidence_ids": [item.evidence_id for item in result.evidence],
+                "no_execution": result.no_execution,
+                "data": result.data,
+            })
         synthesis_status = "RISK_VETOED" if risk_vetoes else ("QUALIFIED_PARTIAL" if missing else "COMPLETE")
         data = {
             "orchestration_status": synthesis_status,

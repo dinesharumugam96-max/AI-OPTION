@@ -1,7 +1,9 @@
 {
   "dependencies": ["./runtime"],
   "graphs": {
-    "ai_trading_copilot": "./runtime/src/ai_option_runtime/langgraph_app.py:graph"
+    "ai_trading_copilot": "./runtime/src/ai_option_runtime/langgraph_app.py:graph",
+    "knowledge_agent": "./runtime/src/ai_option_runtime/agents/knowledge_graph.py:graph",
+    "chief_agent": "./runtime/src/ai_option_runtime/agents/chief_graph.py:graph"
   },
   "env": ".env"
 }
