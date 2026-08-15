@@ -4,6 +4,7 @@
     "ai_trading_copilot": "ai_option_runtime.langgraph_app:graph",
     "knowledge_agent": "ai_option_runtime.agents.knowledge_graph:graph",
     "market_agent": "ai_option_runtime.agents.market_graph:graph",
+    "strategy_agent": "ai_option_runtime.agents.strategy_graph:graph",
     "chief_agent": "ai_option_runtime.agents.chief_graph:graph"
   },
   "env": ".env"
