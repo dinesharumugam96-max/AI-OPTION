@@ -18,6 +18,9 @@ from ai_option_runtime.educational_chat_graph import (
     graph as educational_response,
 )
 from ai_option_runtime.market_chart_graph import graph as market_chart_response
+from ai_option_runtime.professional_analysis_graph import (
+    graph as professional_analysis_response,
+)
 from ai_option_runtime.strategy_payoff import profile_for_query
 
 
@@ -35,6 +38,7 @@ class CopilotState(MessagesState):
         "BUILT",
         "BUILT_EDUCATIONAL",
         "BUILT_MARKET_CHART",
+        "BUILT_PROFESSIONAL_ANALYSIS",
         "NOT_REQUIRED",
         "FAILED",
     ]
@@ -46,6 +50,7 @@ class CopilotState(MessagesState):
         "PAYOFF_VISUALIZATION",
         "GREEKS_EDUCATION",
         "MARKET_CHART_ANALYSIS",
+        "PROFESSIONAL_ANALYSIS",
         "GREETING",
         "HELP",
         "UNSUPPORTED",
@@ -150,6 +155,17 @@ MARKET_SUBJECT_TERMS = (
     "banknifty",
     "index",
     "option chain",
+)
+PROFESSIONAL_ANALYSIS_TERMS = (
+    "professional analysis",
+    "multi-source",
+    "multiple sources",
+    "market sentiment",
+    "sentiment analysis",
+    "fundamental analysis",
+    "fundamentals",
+    "event risk",
+    "contrary evidence",
 )
 
 
@@ -309,6 +325,11 @@ def classify_chat_intent(state: CopilotState) -> dict[str, Any]:
     elif any(term in request for term in SIMULATION_INTENT_TERMS):
         intent = "ADVISORY_SIMULATION"
     elif (
+        any(term in request for term in MARKET_SUBJECT_TERMS)
+        and any(term in request for term in PROFESSIONAL_ANALYSIS_TERMS)
+    ):
+        intent = "PROFESSIONAL_ANALYSIS"
+    elif (
         profile_for_query(request) is not None
         and any(term in request for term in PAYOFF_INTENT_TERMS)
     ):
@@ -348,6 +369,7 @@ def route_after_intent(
     "build_governed_chief_task",
     "build_governed_education_task",
     "build_governed_market_chart_task",
+    "build_governed_professional_analysis_task",
     "respond_without_workflow",
 ]:
     if state.get("chat_intent") == "ADVISORY_SIMULATION":
@@ -356,6 +378,8 @@ def route_after_intent(
         return "build_governed_education_task"
     if state.get("chat_intent") == "MARKET_CHART_ANALYSIS":
         return "build_governed_market_chart_task"
+    if state.get("chat_intent") == "PROFESSIONAL_ANALYSIS":
+        return "build_governed_professional_analysis_task"
     return "respond_without_workflow"
 
 
@@ -368,12 +392,15 @@ def respond_without_workflow(state: CopilotState) -> dict[str, Any]:
             "Hi! I’m the governed AI Trading Copilot. I can explain options "
             "concepts and strategies from approved sources, show supported "
             "expiry-payoff charts, analyze the approved NIFTY paper snapshot, "
-            "or run the admitted simulation workflow."
+            "synthesize professional multi-source paper evidence, or run the "
+            "admitted simulation workflow."
         )
     elif intent == "HELP":
         message = (
             "Try: ‘Explain an iron condor’, ‘Show an iron condor payoff chart’, "
             "‘Show NIFTY technical and option-chain charts using paper data’, "
+            "‘Analyze NIFTY technicals, option chain, volatility, sentiment, "
+            "fundamentals, and events using paper data’, "
             "‘What is option delta?’, or ‘Run the governed advisory simulation’. "
             "Educational examples are not financial advice, and I cannot place trades."
         )
@@ -614,14 +641,102 @@ def route_after_market_chart_task_build(
     return "format_chat_result"
 
 
+def build_governed_professional_analysis_task(
+    state: CopilotState,
+) -> dict[str, Any]:
+    """Build a Chief-owned request for governed multi-source paper synthesis."""
+
+    try:
+        user_request = state["normalized_user_request"]
+        tenant_id = state["tenant_id"]
+        digest = sha256(
+            "|".join(
+                [tenant_id, "PROFESSIONAL_ANALYSIS", user_request]
+            ).encode("utf-8")
+        ).hexdigest()[:16]
+        scope = f"professional-analysis-{digest}"
+        task = {
+            "request_id": f"req-{scope}",
+            "message_id": f"msg-{scope}",
+            "correlation_id": f"corr-{scope}",
+            "causation_id": "msg-user-chat",
+            "delegation_id": f"del-{scope}",
+            "tenant_id": tenant_id,
+            "run_id": f"run-{scope}",
+            "task_id": f"task-{scope}",
+            "recipient_agent_id": "AGT-CHIEF-001",
+            "operation": "orchestrate",
+            "objective": (
+                "Synthesize technical, options, volatility, sentiment, "
+                "fundamental, event-risk, and contrary evidence from admitted "
+                "paper sources without making a trade or expiry decision"
+            ),
+            "authority_context": {
+                "context_id": f"auth-{scope}",
+                "tenant_id": tenant_id,
+                "principal_id": "chat-user",
+                "agent_id": "AGT-CHIEF-001",
+                "granted": ["orchestrate"],
+                "allowed_tools": [],
+                "allowed_resources": [],
+            },
+            "cancelled": False,
+            "payload": {
+                "professional_analysis_request": {
+                    "query": user_request,
+                    "data_mode": "APPROVED_LOCAL_PAPER_FIXTURES",
+                    "domains": [
+                        "technical",
+                        "options",
+                        "volatility",
+                        "sentiment",
+                        "fundamentals",
+                        "events",
+                    ],
+                },
+                "professional_analysis_policy": (
+                    "MULTI_SOURCE_PAPER_SYNTHESIS_NO_TRADE_OR_EXPIRY_DECISION"
+                ),
+            },
+            "evidence": [],
+            "schema_version": "1.0.0",
+        }
+        return {
+            "task": task,
+            "chat_task_status": "BUILT_PROFESSIONAL_ANALYSIS",
+            "chat_error": {},
+        }
+    except Exception as exc:
+        return {
+            "chat_task_status": "FAILED",
+            "chat_error": _error(
+                "PROFESSIONAL_ANALYSIS_TASK_BUILD_FAILED",
+                f"professional-analysis task construction failed safely: {type(exc).__name__}",
+            ),
+        }
+
+
+def route_after_professional_analysis_task_build(
+    state: CopilotState,
+) -> Literal["professional_analysis_response", "format_chat_result"]:
+    if state.get("chat_task_status") == "BUILT_PROFESSIONAL_ANALYSIS":
+        return "professional_analysis_response"
+    return "format_chat_result"
+
+
 def audit_chat_response(state: CopilotState) -> dict[str, Any]:
     """Release only a fully audited response with explicit safety language."""
 
     response_result = state.get("result", {})
     educational = state.get("chat_task_status") == "BUILT_EDUCATIONAL"
     market_chart = state.get("chat_task_status") == "BUILT_MARKET_CHART"
+    professional_analysis = (
+        state.get("chat_task_status") == "BUILT_PROFESSIONAL_ANALYSIS"
+    )
     scope = (
-        "PAPER_MARKET_ANALYSIS_ONLY"
+        "PAPER_MULTI_SOURCE_ANALYSIS_ONLY"
+        if professional_analysis
+        else "PAPER_MARKET_ANALYSIS_ONLY"
         if market_chart
         else "EDUCATION_ONLY"
         if educational
@@ -650,6 +765,17 @@ def audit_chat_response(state: CopilotState) -> dict[str, Any]:
         mismatches.append("user_response")
     else:
         markers = (
+            (
+                "PAPER_MULTI_SOURCE_ANALYSIS_ONLY",
+                "NOT_CURRENT_MARKET_DATA",
+                "NO_TRADE_OR_EXPIRY_DECISION",
+                "NOT_SENT_TO_BROKER",
+                "NOT_EXECUTABLE",
+                "NOT_AN_EXECUTION",
+                "NO_REAL_MUTATION_PERFORMED",
+            )
+            if professional_analysis
+            else
             (
                 "PAPER_DATA_ONLY",
                 "NOT_CURRENT_MARKET_DATA",
@@ -752,6 +878,7 @@ def format_chat_result(state: CopilotState) -> dict[str, Any]:
         "BUILT",
         "BUILT_EDUCATIONAL",
         "BUILT_MARKET_CHART",
+        "BUILT_PROFESSIONAL_ANALYSIS",
     }:
         status = "REJECTED"
         chat_result = state.get(
@@ -841,9 +968,14 @@ builder.add_node("build_governed_education_task", build_governed_education_task)
 builder.add_node(
     "build_governed_market_chart_task", build_governed_market_chart_task
 )
+builder.add_node(
+    "build_governed_professional_analysis_task",
+    build_governed_professional_analysis_task,
+)
 builder.add_node("advisory_response", advisory_response)
 builder.add_node("educational_response", educational_response)
 builder.add_node("market_chart_response", market_chart_response)
+builder.add_node("professional_analysis_response", professional_analysis_response)
 builder.add_node("audit_chat_response", audit_chat_response)
 builder.add_node("format_chat_result", format_chat_result)
 builder.add_node("finalize_observability", finalize_observability)
@@ -865,6 +997,7 @@ builder.add_conditional_edges(
         "build_governed_chief_task": "build_governed_chief_task",
         "build_governed_education_task": "build_governed_education_task",
         "build_governed_market_chart_task": "build_governed_market_chart_task",
+        "build_governed_professional_analysis_task": "build_governed_professional_analysis_task",
         "respond_without_workflow": "respond_without_workflow",
     },
 )
@@ -893,9 +1026,18 @@ builder.add_conditional_edges(
         "format_chat_result": "format_chat_result",
     },
 )
+builder.add_conditional_edges(
+    "build_governed_professional_analysis_task",
+    route_after_professional_analysis_task_build,
+    {
+        "professional_analysis_response": "professional_analysis_response",
+        "format_chat_result": "format_chat_result",
+    },
+)
 builder.add_edge("advisory_response", "audit_chat_response")
 builder.add_edge("educational_response", "audit_chat_response")
 builder.add_edge("market_chart_response", "audit_chat_response")
+builder.add_edge("professional_analysis_response", "audit_chat_response")
 builder.add_edge("audit_chat_response", "format_chat_result")
 builder.add_edge("format_chat_result", "finalize_observability")
 builder.add_edge("finalize_observability", END)
@@ -919,6 +1061,7 @@ __all__ = [
     "audit_chat_response",
     "build_governed_education_task",
     "build_governed_market_chart_task",
+    "build_governed_professional_analysis_task",
     "build_governed_chief_task",
     "classify_chat_intent",
     "format_chat_result",

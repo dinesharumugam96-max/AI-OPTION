@@ -1,0 +1,87 @@
+{
+  "manifest": {
+    "manifest_id": "ANL-PAPER-001",
+    "dataset_id": "NIFTY-MULTI-SOURCE-PAPER-001",
+    "dataset_version": "1.0.0",
+    "provider_id": "paper.analysis.fixture",
+    "provider_version": "1.0.0",
+    "data_status": "ILLUSTRATIVE_SYNTHETIC_PAPER_DATA",
+    "approved": true,
+    "network_access": false,
+    "broker_capability": false,
+    "execution_capability": false,
+    "directional_weights": {
+      "technical": 0.30,
+      "options": 0.25,
+      "volatility": 0.15,
+      "sentiment": 0.20,
+      "fundamentals": 0.10
+    },
+    "content_sha256": "489913be25ca836f9d645bd5c4ff16317542c978d17a8a900abc6ea883ee8f94"
+  },
+  "context": {
+    "context_id": "NIFTY-PAPER-CONTEXT-001",
+    "underlying": "NIFTY 50",
+    "as_of": "2026-02-12T10:00:00Z",
+    "volatility": {
+      "source_id": "paper.volatility.panel",
+      "observed_at": "2026-02-12T10:00:00Z",
+      "available_at": "2026-02-12T10:00:00Z",
+      "max_age_hours": 24,
+      "india_vix": 15.7,
+      "vix_percentile_252d": 58.0,
+      "realized_volatility_20d": 13.9,
+      "weekly_atm_iv": 15.55,
+      "monthly_atm_iv": 16.5,
+      "weekly_put_call_skew": 0.9,
+      "monthly_put_call_skew": 1.0
+    },
+    "sentiment": {
+      "source_id": "paper.sentiment.panel",
+      "observed_at": "2026-02-12T09:45:00Z",
+      "available_at": "2026-02-12T09:50:00Z",
+      "max_age_hours": 24,
+      "advance_decline_ratio": 1.12,
+      "percent_above_20dma": 54.0,
+      "fii_net_flow_inr_crore": -820.0,
+      "dii_net_flow_inr_crore": 1050.0,
+      "headline_sentiment_score": 0.08,
+      "headline_coverage_count": 18
+    },
+    "fundamentals": {
+      "source_id": "paper.fundamentals.panel",
+      "observed_at": "2026-02-10T18:00:00Z",
+      "available_at": "2026-02-11T06:00:00Z",
+      "max_age_hours": 720,
+      "index_pe": 22.4,
+      "index_pe_percentile_5y": 72.0,
+      "earnings_revision_breadth": 0.57,
+      "positive_sector_participation_percent": 60.0,
+      "macro_growth_bias": "NEUTRAL_TO_POSITIVE"
+    },
+    "events": {
+      "source_id": "paper.events.panel",
+      "observed_at": "2026-02-12T08:00:00Z",
+      "available_at": "2026-02-12T08:00:00Z",
+      "max_age_hours": 48,
+      "records": [
+        {
+          "event_id": "PAPER-EVENT-001",
+          "title": "Illustrative domestic inflation release",
+          "scheduled_for": "2026-02-12T12:00:00Z",
+          "known_at": "2026-02-10T06:00:00Z",
+          "impact": "HIGH",
+          "directional_bias": "UNKNOWN"
+        },
+        {
+          "event_id": "PAPER-EVENT-002",
+          "title": "Illustrative central-bank speaker",
+          "scheduled_for": "2026-02-13T09:00:00Z",
+          "known_at": "2026-02-09T06:00:00Z",
+          "impact": "MEDIUM",
+          "directional_bias": "UNKNOWN"
+        }
+      ]
+    }
+  }
+}

@@ -187,9 +187,16 @@ def finalize_observability(
         "outcome": final_status,
         "intent": str(state.get("chat_intent", "NOT_CLASSIFIED")),
         "workflow_executed": state.get("chat_task_status")
-        in {"BUILT", "BUILT_EDUCATIONAL", "BUILT_MARKET_CHART"},
+        in {
+            "BUILT",
+            "BUILT_EDUCATIONAL",
+            "BUILT_MARKET_CHART",
+            "BUILT_PROFESSIONAL_ANALYSIS",
+        },
         "workflow_kind": (
-            "MARKET_CHARTING"
+            "PROFESSIONAL_ANALYSIS"
+            if state.get("chat_task_status") == "BUILT_PROFESSIONAL_ANALYSIS"
+            else "MARKET_CHARTING"
             if state.get("chat_task_status") == "BUILT_MARKET_CHART"
             else "EDUCATIONAL"
             if state.get("chat_task_status") == "BUILT_EDUCATIONAL"
