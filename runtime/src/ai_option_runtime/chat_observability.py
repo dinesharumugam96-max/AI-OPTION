@@ -192,9 +192,12 @@ def finalize_observability(
             "BUILT_EDUCATIONAL",
             "BUILT_MARKET_CHART",
             "BUILT_PROFESSIONAL_ANALYSIS",
+            "BUILT_EXPIRY_DECISION",
         },
         "workflow_kind": (
-            "PROFESSIONAL_ANALYSIS"
+            "EXPIRY_DECISION"
+            if state.get("chat_task_status") == "BUILT_EXPIRY_DECISION"
+            else "PROFESSIONAL_ANALYSIS"
             if state.get("chat_task_status") == "BUILT_PROFESSIONAL_ANALYSIS"
             else "MARKET_CHARTING"
             if state.get("chat_task_status") == "BUILT_MARKET_CHART"

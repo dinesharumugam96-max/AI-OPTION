@@ -17,6 +17,7 @@ from ai_option_runtime.educational_chat_graph import (
     EDUCATIONAL_INTENTS,
     graph as educational_response,
 )
+from ai_option_runtime.expiry_decision_graph import graph as expiry_decision_response
 from ai_option_runtime.market_chart_graph import graph as market_chart_response
 from ai_option_runtime.professional_analysis_graph import (
     graph as professional_analysis_response,
@@ -39,6 +40,7 @@ class CopilotState(MessagesState):
         "BUILT_EDUCATIONAL",
         "BUILT_MARKET_CHART",
         "BUILT_PROFESSIONAL_ANALYSIS",
+        "BUILT_EXPIRY_DECISION",
         "NOT_REQUIRED",
         "FAILED",
     ]
@@ -51,6 +53,7 @@ class CopilotState(MessagesState):
         "GREEKS_EDUCATION",
         "MARKET_CHART_ANALYSIS",
         "PROFESSIONAL_ANALYSIS",
+        "EXPIRY_DECISION",
         "GREETING",
         "HELP",
         "UNSUPPORTED",
@@ -166,6 +169,15 @@ PROFESSIONAL_ANALYSIS_TERMS = (
     "fundamentals",
     "event risk",
     "contrary evidence",
+)
+EXPIRY_DECISION_TERMS = (
+    "weekly vs monthly",
+    "weekly versus monthly",
+    "weekly or monthly",
+    "which expiry",
+    "expiry decision",
+    "choose expiry",
+    "select expiry",
 )
 
 
@@ -326,6 +338,11 @@ def classify_chat_intent(state: CopilotState) -> dict[str, Any]:
         intent = "ADVISORY_SIMULATION"
     elif (
         any(term in request for term in MARKET_SUBJECT_TERMS)
+        and any(term in request for term in EXPIRY_DECISION_TERMS)
+    ):
+        intent = "EXPIRY_DECISION"
+    elif (
+        any(term in request for term in MARKET_SUBJECT_TERMS)
         and any(term in request for term in PROFESSIONAL_ANALYSIS_TERMS)
     ):
         intent = "PROFESSIONAL_ANALYSIS"
@@ -370,6 +387,7 @@ def route_after_intent(
     "build_governed_education_task",
     "build_governed_market_chart_task",
     "build_governed_professional_analysis_task",
+    "build_governed_expiry_decision_task",
     "respond_without_workflow",
 ]:
     if state.get("chat_intent") == "ADVISORY_SIMULATION":
@@ -380,6 +398,8 @@ def route_after_intent(
         return "build_governed_market_chart_task"
     if state.get("chat_intent") == "PROFESSIONAL_ANALYSIS":
         return "build_governed_professional_analysis_task"
+    if state.get("chat_intent") == "EXPIRY_DECISION":
+        return "build_governed_expiry_decision_task"
     return "respond_without_workflow"
 
 
@@ -393,7 +413,8 @@ def respond_without_workflow(state: CopilotState) -> dict[str, Any]:
             "concepts and strategies from approved sources, show supported "
             "expiry-payoff charts, analyze the approved NIFTY paper snapshot, "
             "synthesize professional multi-source paper evidence, or run the "
-            "admitted simulation workflow."
+            "compare weekly/monthly expiry with a governed paper assessment, "
+            "or run the admitted simulation workflow."
         )
     elif intent == "HELP":
         message = (
@@ -401,6 +422,8 @@ def respond_without_workflow(state: CopilotState) -> dict[str, Any]:
             "‘Show NIFTY technical and option-chain charts using paper data’, "
             "‘Analyze NIFTY technicals, option chain, volatility, sentiment, "
             "fundamentals, and events using paper data’, "
+            "‘For NIFTY weekly versus monthly expiry, assess Call, Put, spread, "
+            "neutral, Wait, or No-Trade using paper data’, "
             "‘What is option delta?’, or ‘Run the governed advisory simulation’. "
             "Educational examples are not financial advice, and I cannot place trades."
         )
@@ -724,6 +747,85 @@ def route_after_professional_analysis_task_build(
     return "format_chat_result"
 
 
+def build_governed_expiry_decision_task(state: CopilotState) -> dict[str, Any]:
+    """Build a Chief-owned weekly/monthly paper expiry assessment request."""
+
+    try:
+        user_request = state["normalized_user_request"]
+        tenant_id = state["tenant_id"]
+        digest = sha256(
+            "|".join([tenant_id, "EXPIRY_DECISION", user_request]).encode("utf-8")
+        ).hexdigest()[:16]
+        scope = f"expiry-decision-{digest}"
+        task = {
+            "request_id": f"req-{scope}",
+            "message_id": f"msg-{scope}",
+            "correlation_id": f"corr-{scope}",
+            "causation_id": "msg-user-chat",
+            "delegation_id": f"del-{scope}",
+            "tenant_id": tenant_id,
+            "run_id": f"run-{scope}",
+            "task_id": f"task-{scope}",
+            "recipient_agent_id": "AGT-CHIEF-001",
+            "operation": "orchestrate",
+            "objective": (
+                "Compare admitted weekly and monthly paper expiries and release "
+                "one governed Call, Put, defined-risk spread, neutral structure, "
+                "Wait, or No-Trade assessment"
+            ),
+            "authority_context": {
+                "context_id": f"auth-{scope}",
+                "tenant_id": tenant_id,
+                "principal_id": "chat-user",
+                "agent_id": "AGT-CHIEF-001",
+                "granted": ["orchestrate"],
+                "allowed_tools": [],
+                "allowed_resources": [],
+            },
+            "cancelled": False,
+            "payload": {
+                "expiry_decision_request": {
+                    "query": user_request,
+                    "data_mode": "APPROVED_LOCAL_PAPER_FIXTURES",
+                    "candidate_assessments": [
+                        "CALL",
+                        "PUT",
+                        "DEFINED_RISK_SPREAD",
+                        "NEUTRAL_STRUCTURE",
+                        "WAIT",
+                        "NO_TRADE",
+                    ],
+                },
+                "expiry_decision_policy": (
+                    "PAPER_DECISION_SUPPORT_ONLY_CAPITAL_PRESERVATION_FIRST"
+                ),
+            },
+            "evidence": [],
+            "schema_version": "1.0.0",
+        }
+        return {
+            "task": task,
+            "chat_task_status": "BUILT_EXPIRY_DECISION",
+            "chat_error": {},
+        }
+    except Exception as exc:
+        return {
+            "chat_task_status": "FAILED",
+            "chat_error": _error(
+                "EXPIRY_DECISION_TASK_BUILD_FAILED",
+                f"expiry-decision task construction failed safely: {type(exc).__name__}",
+            ),
+        }
+
+
+def route_after_expiry_decision_task_build(
+    state: CopilotState,
+) -> Literal["expiry_decision_response", "format_chat_result"]:
+    if state.get("chat_task_status") == "BUILT_EXPIRY_DECISION":
+        return "expiry_decision_response"
+    return "format_chat_result"
+
+
 def audit_chat_response(state: CopilotState) -> dict[str, Any]:
     """Release only a fully audited response with explicit safety language."""
 
@@ -733,8 +835,11 @@ def audit_chat_response(state: CopilotState) -> dict[str, Any]:
     professional_analysis = (
         state.get("chat_task_status") == "BUILT_PROFESSIONAL_ANALYSIS"
     )
+    expiry_decision = state.get("chat_task_status") == "BUILT_EXPIRY_DECISION"
     scope = (
-        "PAPER_MULTI_SOURCE_ANALYSIS_ONLY"
+        "PAPER_EXPIRY_DECISION_SUPPORT_ONLY"
+        if expiry_decision
+        else "PAPER_MULTI_SOURCE_ANALYSIS_ONLY"
         if professional_analysis
         else "PAPER_MARKET_ANALYSIS_ONLY"
         if market_chart
@@ -765,6 +870,18 @@ def audit_chat_response(state: CopilotState) -> dict[str, Any]:
         mismatches.append("user_response")
     else:
         markers = (
+            (
+                "PAPER_EXPIRY_DECISION_SUPPORT_ONLY",
+                "NOT_CURRENT_MARKET_DATA",
+                "PAPER_ASSESSMENT_NOT_FINANCIAL_ADVICE",
+                "NO_EXECUTABLE_EXPIRY_SELECTED",
+                "NOT_SENT_TO_BROKER",
+                "NOT_EXECUTABLE",
+                "NOT_AN_EXECUTION",
+                "NO_REAL_MUTATION_PERFORMED",
+            )
+            if expiry_decision
+            else
             (
                 "PAPER_MULTI_SOURCE_ANALYSIS_ONLY",
                 "NOT_CURRENT_MARKET_DATA",
@@ -879,6 +996,7 @@ def format_chat_result(state: CopilotState) -> dict[str, Any]:
         "BUILT_EDUCATIONAL",
         "BUILT_MARKET_CHART",
         "BUILT_PROFESSIONAL_ANALYSIS",
+        "BUILT_EXPIRY_DECISION",
     }:
         status = "REJECTED"
         chat_result = state.get(
@@ -972,10 +1090,15 @@ builder.add_node(
     "build_governed_professional_analysis_task",
     build_governed_professional_analysis_task,
 )
+builder.add_node(
+    "build_governed_expiry_decision_task",
+    build_governed_expiry_decision_task,
+)
 builder.add_node("advisory_response", advisory_response)
 builder.add_node("educational_response", educational_response)
 builder.add_node("market_chart_response", market_chart_response)
 builder.add_node("professional_analysis_response", professional_analysis_response)
+builder.add_node("expiry_decision_response", expiry_decision_response)
 builder.add_node("audit_chat_response", audit_chat_response)
 builder.add_node("format_chat_result", format_chat_result)
 builder.add_node("finalize_observability", finalize_observability)
@@ -998,6 +1121,7 @@ builder.add_conditional_edges(
         "build_governed_education_task": "build_governed_education_task",
         "build_governed_market_chart_task": "build_governed_market_chart_task",
         "build_governed_professional_analysis_task": "build_governed_professional_analysis_task",
+        "build_governed_expiry_decision_task": "build_governed_expiry_decision_task",
         "respond_without_workflow": "respond_without_workflow",
     },
 )
@@ -1034,10 +1158,19 @@ builder.add_conditional_edges(
         "format_chat_result": "format_chat_result",
     },
 )
+builder.add_conditional_edges(
+    "build_governed_expiry_decision_task",
+    route_after_expiry_decision_task_build,
+    {
+        "expiry_decision_response": "expiry_decision_response",
+        "format_chat_result": "format_chat_result",
+    },
+)
 builder.add_edge("advisory_response", "audit_chat_response")
 builder.add_edge("educational_response", "audit_chat_response")
 builder.add_edge("market_chart_response", "audit_chat_response")
 builder.add_edge("professional_analysis_response", "audit_chat_response")
+builder.add_edge("expiry_decision_response", "audit_chat_response")
 builder.add_edge("audit_chat_response", "format_chat_result")
 builder.add_edge("format_chat_result", "finalize_observability")
 builder.add_edge("finalize_observability", END)
@@ -1062,6 +1195,7 @@ __all__ = [
     "build_governed_education_task",
     "build_governed_market_chart_task",
     "build_governed_professional_analysis_task",
+    "build_governed_expiry_decision_task",
     "build_governed_chief_task",
     "classify_chat_intent",
     "format_chat_result",

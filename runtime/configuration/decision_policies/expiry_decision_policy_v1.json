@@ -1,0 +1,49 @@
+{
+  "manifest": {
+    "manifest_id": "EXP-POL-001",
+    "policy_id": "NIFTY-PAPER-EXPIRY-DECISION-001",
+    "policy_version": "1.0.0",
+    "provider_id": "internal.expiry.policy",
+    "approved": true,
+    "paper_only": true,
+    "execution_capability": false,
+    "content_sha256": "601b27aa0b86cf70a6222681b21f687b20275b88dc98f1af3691a6bb9f1f9e02"
+  },
+  "policy": {
+    "supported_assessments": [
+      "CALL",
+      "PUT",
+      "DEFINED_RISK_SPREAD",
+      "NEUTRAL_STRUCTURE",
+      "WAIT",
+      "NO_TRADE"
+    ],
+    "directional_evidence_min_abs": 20.0,
+    "directional_confidence_min": 0.65,
+    "no_trade_confidence_below": 0.45,
+    "high_event_action": "WAIT",
+    "unresolved_conflict_action": "WAIT",
+    "missing_critical_reference_action": "WAIT",
+    "critical_references": [
+      "CURRENT_QUOTES",
+      "GREEKS",
+      "LIQUIDITY",
+      "EXPIRY_DATES",
+      "CONTRACT_SPECIFICATIONS",
+      "MARGIN"
+    ],
+    "expiry_ranking_weights": {
+      "liquidity": 0.35,
+      "time_buffer": 0.30,
+      "oi_balance": 0.15,
+      "event_buffer": 0.20
+    },
+    "action_ranking_weights": {
+      "evidence_fit": 0.30,
+      "confidence_fit": 0.20,
+      "event_fit": 0.20,
+      "risk_control": 0.15,
+      "expiry_feasibility": 0.15
+    }
+  }
+}
