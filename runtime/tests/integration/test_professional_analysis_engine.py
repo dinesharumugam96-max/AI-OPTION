@@ -105,7 +105,11 @@ class ProfessionalAnalysisEngineTests(unittest.TestCase):
             self.synthesis["confidence"]["calibration_status"],
             "HEURISTIC_NOT_PROBABILITY",
         )
-        self.assertEqual(sum(self.synthesis["directional_weights"].values()), 1.0)
+        self.assertAlmostEqual(
+            sum(self.synthesis["directional_weights"].values()),
+            1.0,
+            places=12,
+        )
 
     def test_conflict_and_event_risk_reduce_confidence(self):
         confidence = self.synthesis["confidence"]
