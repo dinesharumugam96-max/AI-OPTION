@@ -186,7 +186,17 @@ def finalize_observability(
     summary = {
         "outcome": final_status,
         "intent": str(state.get("chat_intent", "NOT_CLASSIFIED")),
-        "workflow_executed": state.get("chat_task_status") == "BUILT",
+        "workflow_executed": state.get("chat_task_status")
+        in {"BUILT", "BUILT_EDUCATIONAL", "BUILT_MARKET_CHART"},
+        "workflow_kind": (
+            "MARKET_CHARTING"
+            if state.get("chat_task_status") == "BUILT_MARKET_CHART"
+            else "EDUCATIONAL"
+            if state.get("chat_task_status") == "BUILT_EDUCATIONAL"
+            else "SIMULATION"
+            if state.get("chat_task_status") == "BUILT"
+            else "NONE"
+        ),
         "event_count": len(events),
         "passed_event_count": sum(
             event["outcome"] == "PASS" for event in events

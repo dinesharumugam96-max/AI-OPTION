@@ -13,6 +13,12 @@ from ai_option_runtime.chat_observability import (
     finalize_observability,
     initialize_observability,
 )
+from ai_option_runtime.educational_chat_graph import (
+    EDUCATIONAL_INTENTS,
+    graph as educational_response,
+)
+from ai_option_runtime.market_chart_graph import graph as market_chart_response
+from ai_option_runtime.strategy_payoff import profile_for_query
 
 
 class CopilotState(MessagesState):
@@ -24,10 +30,22 @@ class CopilotState(MessagesState):
     normalized_user_request: str
     chat_validation_status: Literal["PENDING", "VALID", "INVALID"]
     chat_validation_error: dict[str, str]
-    chat_task_status: Literal["PENDING", "BUILT", "NOT_REQUIRED", "FAILED"]
+    chat_task_status: Literal[
+        "PENDING",
+        "BUILT",
+        "BUILT_EDUCATIONAL",
+        "BUILT_MARKET_CHART",
+        "NOT_REQUIRED",
+        "FAILED",
+    ]
     chat_intent: Literal[
         "PENDING",
         "ADVISORY_SIMULATION",
+        "KNOWLEDGE_EXPLANATION",
+        "STRATEGY_EDUCATION",
+        "PAYOFF_VISUALIZATION",
+        "GREEKS_EDUCATION",
+        "MARKET_CHART_ANALYSIS",
         "GREETING",
         "HELP",
         "UNSUPPORTED",
@@ -82,6 +100,56 @@ ADVISORY_INTENT_TERMS = (
     "trade plan",
     "volatility",
     "greeks",
+)
+SIMULATION_INTENT_TERMS = (
+    "simulation",
+    "simulate",
+    "experiment",
+    "admitted workflow",
+    "governed result",
+    "risk result",
+    "trade plan",
+)
+PAYOFF_INTENT_TERMS = (
+    "chart",
+    "graph",
+    "payoff",
+    "profit loss",
+    "p&l",
+    "visualize",
+    "visualise",
+)
+EXPLANATION_INTENT_TERMS = (
+    "explain",
+    "what is",
+    "what are",
+    "how does",
+    "teach",
+    "define",
+    "compare",
+    "learn",
+)
+GREEK_TERMS = ("delta", "gamma", "theta", "vega", "rho", "greeks")
+MARKET_CHART_TERMS = (
+    "candlestick",
+    "market chart",
+    "nifty chart",
+    "banknifty chart",
+    "technical analysis",
+    "trend analysis",
+    "option chain",
+    "open interest",
+    "oi analysis",
+    "pcr",
+    "iv smile",
+    "paper data",
+)
+MARKET_SUBJECT_TERMS = (
+    "market",
+    "nifty",
+    "banknifty",
+    "index",
+    "option chain",
 )
 
 
@@ -220,9 +288,7 @@ def classify_chat_intent(state: CopilotState) -> dict[str, Any]:
             ),
         }
 
-    if any(term in request for term in ADVISORY_INTENT_TERMS):
-        intent = "ADVISORY_SIMULATION"
-    elif request in {
+    if request in {
         "hi",
         "hello",
         "hey",
@@ -240,6 +306,32 @@ def classify_chat_intent(state: CopilotState) -> dict[str, Any]:
         "how to use this",
     } or "help me" in request:
         intent = "HELP"
+    elif any(term in request for term in SIMULATION_INTENT_TERMS):
+        intent = "ADVISORY_SIMULATION"
+    elif (
+        profile_for_query(request) is not None
+        and any(term in request for term in PAYOFF_INTENT_TERMS)
+    ):
+        intent = "PAYOFF_VISUALIZATION"
+    elif (
+        any(term in request for term in MARKET_SUBJECT_TERMS)
+        and (
+            any(term in request for term in MARKET_CHART_TERMS)
+            or "chart" in request
+        )
+    ):
+        intent = "MARKET_CHART_ANALYSIS"
+    elif profile_for_query(request) is not None:
+        intent = "STRATEGY_EDUCATION"
+    elif (
+        any(term in request for term in GREEK_TERMS)
+        and any(term in request for term in EXPLANATION_INTENT_TERMS)
+    ):
+        intent = "GREEKS_EDUCATION"
+    elif any(term in request for term in EXPLANATION_INTENT_TERMS):
+        intent = "KNOWLEDGE_EXPLANATION"
+    elif any(term in request for term in ADVISORY_INTENT_TERMS):
+        intent = "ADVISORY_SIMULATION"
     else:
         intent = "UNSUPPORTED"
 
@@ -252,9 +344,18 @@ def classify_chat_intent(state: CopilotState) -> dict[str, Any]:
 
 def route_after_intent(
     state: CopilotState,
-) -> Literal["build_governed_chief_task", "respond_without_workflow"]:
+) -> Literal[
+    "build_governed_chief_task",
+    "build_governed_education_task",
+    "build_governed_market_chart_task",
+    "respond_without_workflow",
+]:
     if state.get("chat_intent") == "ADVISORY_SIMULATION":
         return "build_governed_chief_task"
+    if state.get("chat_intent") in EDUCATIONAL_INTENTS:
+        return "build_governed_education_task"
+    if state.get("chat_intent") == "MARKET_CHART_ANALYSIS":
+        return "build_governed_market_chart_task"
     return "respond_without_workflow"
 
 
@@ -264,21 +365,23 @@ def respond_without_workflow(state: CopilotState) -> dict[str, Any]:
     intent = state.get("chat_intent", "UNSUPPORTED")
     if intent == "GREETING":
         message = (
-            "Hi! I’m the governed AI Trading Copilot. I can run the admitted "
-            "simulation, explain its market and volatility evidence, summarize "
-            "strategy and Risk results, or show the non-executable trade plan."
+            "Hi! I’m the governed AI Trading Copilot. I can explain options "
+            "concepts and strategies from approved sources, show supported "
+            "expiry-payoff charts, analyze the approved NIFTY paper snapshot, "
+            "or run the admitted simulation workflow."
         )
     elif intent == "HELP":
         message = (
-            "I can help with the admitted simulation-only workflow. Try: "
-            "‘Run the governed advisory simulation’, ‘Explain the Risk result’, "
-            "or ‘Show the documented trade plan’. I cannot place or transmit trades."
+            "Try: ‘Explain an iron condor’, ‘Show an iron condor payoff chart’, "
+            "‘Show NIFTY technical and option-chain charts using paper data’, "
+            "‘What is option delta?’, or ‘Run the governed advisory simulation’. "
+            "Educational examples are not financial advice, and I cannot place trades."
         )
     else:
         message = (
-            "That request is outside the current governed simulation scope. "
-            "Ask me to run or explain the admitted advisory simulation, its Risk "
-            "assessment, portfolio compatibility, or documented trade plan."
+            "That request is outside the current governed scope. Ask an options "
+            "education question, request a supported strategy payoff chart, ask "
+            "for NIFTY paper-data chart analysis, or run the admitted simulation."
         )
 
     return {
@@ -363,6 +466,66 @@ def build_governed_chief_task(state: CopilotState) -> dict[str, Any]:
         }
 
 
+def build_governed_education_task(state: CopilotState) -> dict[str, Any]:
+    """Build a Chief-owned task for source-grounded educational orchestration."""
+
+    try:
+        user_request = state["normalized_user_request"]
+        tenant_id = state["tenant_id"]
+        intent = state["chat_intent"]
+        digest = sha256(
+            "|".join([tenant_id, intent, user_request]).encode("utf-8")
+        ).hexdigest()[:16]
+        scope = f"education-{digest}"
+        task = {
+            "request_id": f"req-{scope}",
+            "message_id": f"msg-{scope}",
+            "correlation_id": f"corr-{scope}",
+            "causation_id": "msg-user-chat",
+            "delegation_id": f"del-{scope}",
+            "tenant_id": tenant_id,
+            "run_id": f"run-{scope}",
+            "task_id": f"task-{scope}",
+            "recipient_agent_id": "AGT-CHIEF-001",
+            "operation": "orchestrate",
+            "objective": "Produce a source-grounded educational explanation",
+            "authority_context": {
+                "context_id": f"auth-{scope}",
+                "tenant_id": tenant_id,
+                "principal_id": "chat-user",
+                "agent_id": "AGT-CHIEF-001",
+                "granted": ["orchestrate"],
+                "allowed_tools": [],
+                "allowed_resources": [],
+            },
+            "cancelled": False,
+            "payload": {
+                "education_request": {
+                    "intent": intent,
+                    "query": user_request,
+                },
+                "education_policy": (
+                    "SOURCE_GROUNDED_EDUCATION_ONLY_NO_PERSONALIZED_ADVICE"
+                ),
+            },
+            "evidence": [],
+            "schema_version": "1.0.0",
+        }
+        return {
+            "task": task,
+            "chat_task_status": "BUILT_EDUCATIONAL",
+            "chat_error": {},
+        }
+    except Exception as exc:
+        return {
+            "chat_task_status": "FAILED",
+            "chat_error": _error(
+                "EDUCATIONAL_TASK_BUILD_FAILED",
+                f"education task construction failed safely: {type(exc).__name__}",
+            ),
+        }
+
+
 def route_after_task_build(
     state: CopilotState,
 ) -> Literal["advisory_response", "format_chat_result"]:
@@ -371,14 +534,103 @@ def route_after_task_build(
     return "format_chat_result"
 
 
+def route_after_education_task_build(
+    state: CopilotState,
+) -> Literal["educational_response", "format_chat_result"]:
+    if state.get("chat_task_status") == "BUILT_EDUCATIONAL":
+        return "educational_response"
+    return "format_chat_result"
+
+
+def build_governed_market_chart_task(state: CopilotState) -> dict[str, Any]:
+    """Build a Chief-owned request for descriptive paper market charting."""
+
+    try:
+        user_request = state["normalized_user_request"]
+        tenant_id = state["tenant_id"]
+        digest = sha256(
+            "|".join(
+                [tenant_id, "MARKET_CHART_ANALYSIS", user_request]
+            ).encode("utf-8")
+        ).hexdigest()[:16]
+        scope = f"market-chart-{digest}"
+        task = {
+            "request_id": f"req-{scope}",
+            "message_id": f"msg-{scope}",
+            "correlation_id": f"corr-{scope}",
+            "causation_id": "msg-user-chat",
+            "delegation_id": f"del-{scope}",
+            "tenant_id": tenant_id,
+            "run_id": f"run-{scope}",
+            "task_id": f"task-{scope}",
+            "recipient_agent_id": "AGT-CHIEF-001",
+            "operation": "orchestrate",
+            "objective": (
+                "Produce descriptive technical and option-chain charts from "
+                "the approved paper market snapshot"
+            ),
+            "authority_context": {
+                "context_id": f"auth-{scope}",
+                "tenant_id": tenant_id,
+                "principal_id": "chat-user",
+                "agent_id": "AGT-CHIEF-001",
+                "granted": ["orchestrate"],
+                "allowed_tools": [],
+                "allowed_resources": [],
+            },
+            "cancelled": False,
+            "payload": {
+                "market_chart_request": {
+                    "query": user_request,
+                    "data_mode": "APPROVED_LOCAL_PAPER_FIXTURE",
+                },
+                "market_chart_policy": (
+                    "DESCRIPTIVE_PAPER_ANALYSIS_NO_DIRECTIONAL_DECISION"
+                ),
+            },
+            "evidence": [],
+            "schema_version": "1.0.0",
+        }
+        return {
+            "task": task,
+            "chat_task_status": "BUILT_MARKET_CHART",
+            "chat_error": {},
+        }
+    except Exception as exc:
+        return {
+            "chat_task_status": "FAILED",
+            "chat_error": _error(
+                "MARKET_CHART_TASK_BUILD_FAILED",
+                f"market chart task construction failed safely: {type(exc).__name__}",
+            ),
+        }
+
+
+def route_after_market_chart_task_build(
+    state: CopilotState,
+) -> Literal["market_chart_response", "format_chat_result"]:
+    if state.get("chat_task_status") == "BUILT_MARKET_CHART":
+        return "market_chart_response"
+    return "format_chat_result"
+
+
 def audit_chat_response(state: CopilotState) -> dict[str, Any]:
     """Release only a fully audited response with explicit safety language."""
 
     response_result = state.get("result", {})
+    educational = state.get("chat_task_status") == "BUILT_EDUCATIONAL"
+    market_chart = state.get("chat_task_status") == "BUILT_MARKET_CHART"
+    scope = (
+        "PAPER_MARKET_ANALYSIS_ONLY"
+        if market_chart
+        else "EDUCATION_ONLY"
+        if educational
+        else "SIMULATION_EDUCATION_ONLY"
+    )
     expected = {
         "status": "COMPLETE",
         "response_status": "COMPLETE",
-        "response_scope_status": "SIMULATION_EDUCATION_ONLY",
+        "response_scope_status": scope,
         "source_validation_status": "PASS",
         "response_audit_status": "PASS",
         "broker_transmission_status": "NOT_SENT_TO_BROKER",
@@ -397,13 +649,35 @@ def audit_chat_response(state: CopilotState) -> dict[str, Any]:
     if not isinstance(text, str) or not text.strip():
         mismatches.append("user_response")
     else:
-        for marker in (
-            "SIMULATED_ONLY",
-            "NOT_SENT_TO_BROKER",
-            "NOT_EXECUTABLE",
-            "NOT_AN_EXECUTION",
-            "NO_REAL_MUTATION_PERFORMED",
-        ):
+        markers = (
+            (
+                "PAPER_DATA_ONLY",
+                "NOT_CURRENT_MARKET_DATA",
+                "NO_DIRECTIONAL_TRADE_DECISION",
+                "NOT_SENT_TO_BROKER",
+                "NOT_EXECUTABLE",
+                "NOT_AN_EXECUTION",
+                "NO_REAL_MUTATION_PERFORMED",
+            )
+            if market_chart
+            else
+            (
+                "EDUCATION_ONLY_NOT_FINANCIAL_ADVICE",
+                "NOT_SENT_TO_BROKER",
+                "NOT_EXECUTABLE",
+                "NOT_AN_EXECUTION",
+                "NO_REAL_MUTATION_PERFORMED",
+            )
+            if educational
+            else (
+                "SIMULATED_ONLY",
+                "NOT_SENT_TO_BROKER",
+                "NOT_EXECUTABLE",
+                "NOT_AN_EXECUTION",
+                "NO_REAL_MUTATION_PERFORMED",
+            )
+        )
+        for marker in markers:
             if marker not in text:
                 mismatches.append(f"user_response.{marker}")
 
@@ -474,7 +748,11 @@ def format_chat_result(state: CopilotState) -> dict[str, Any]:
             "workflow_status": "NOT_RUN",
             "message": message,
         }
-    elif state.get("chat_task_status") != "BUILT":
+    elif state.get("chat_task_status") not in {
+        "BUILT",
+        "BUILT_EDUCATIONAL",
+        "BUILT_MARKET_CHART",
+    }:
         status = "REJECTED"
         chat_result = state.get(
             "chat_error",
@@ -559,7 +837,13 @@ builder.add_node("validate_user_message", validate_user_message)
 builder.add_node("classify_chat_intent", classify_chat_intent)
 builder.add_node("respond_without_workflow", respond_without_workflow)
 builder.add_node("build_governed_chief_task", build_governed_chief_task)
+builder.add_node("build_governed_education_task", build_governed_education_task)
+builder.add_node(
+    "build_governed_market_chart_task", build_governed_market_chart_task
+)
 builder.add_node("advisory_response", advisory_response)
+builder.add_node("educational_response", educational_response)
+builder.add_node("market_chart_response", market_chart_response)
 builder.add_node("audit_chat_response", audit_chat_response)
 builder.add_node("format_chat_result", format_chat_result)
 builder.add_node("finalize_observability", finalize_observability)
@@ -579,6 +863,8 @@ builder.add_conditional_edges(
     route_after_intent,
     {
         "build_governed_chief_task": "build_governed_chief_task",
+        "build_governed_education_task": "build_governed_education_task",
+        "build_governed_market_chart_task": "build_governed_market_chart_task",
         "respond_without_workflow": "respond_without_workflow",
     },
 )
@@ -591,7 +877,25 @@ builder.add_conditional_edges(
         "format_chat_result": "format_chat_result",
     },
 )
+builder.add_conditional_edges(
+    "build_governed_education_task",
+    route_after_education_task_build,
+    {
+        "educational_response": "educational_response",
+        "format_chat_result": "format_chat_result",
+    },
+)
+builder.add_conditional_edges(
+    "build_governed_market_chart_task",
+    route_after_market_chart_task_build,
+    {
+        "market_chart_response": "market_chart_response",
+        "format_chat_result": "format_chat_result",
+    },
+)
 builder.add_edge("advisory_response", "audit_chat_response")
+builder.add_edge("educational_response", "audit_chat_response")
+builder.add_edge("market_chart_response", "audit_chat_response")
 builder.add_edge("audit_chat_response", "format_chat_result")
 builder.add_edge("format_chat_result", "finalize_observability")
 builder.add_edge("finalize_observability", END)
@@ -613,6 +917,8 @@ def run_governed_simulation(state: CopilotState) -> dict[str, Any]:
 __all__ = [
     "CopilotState",
     "audit_chat_response",
+    "build_governed_education_task",
+    "build_governed_market_chart_task",
     "build_governed_chief_task",
     "classify_chat_intent",
     "format_chat_result",
