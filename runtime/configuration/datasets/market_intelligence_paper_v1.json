@@ -1,0 +1,88 @@
+{
+  "manifest": {
+    "manifest_id": "MKT-PAPER-001",
+    "dataset_id": "NIFTY-PAPER-DAILY-001",
+    "dataset_version": "1.0.0",
+    "provider_id": "paper.nse.fixture",
+    "provider_version": "1.0.0",
+    "data_status": "ILLUSTRATIVE_SYNTHETIC_PAPER_DATA",
+    "approved": true,
+    "network_access": false,
+    "broker_capability": false,
+    "execution_capability": false,
+    "content_sha256": "d4ccbe7441ddb18ebca19498d7117624733e3a53d0f62a804a25435f78733488"
+  },
+  "snapshot": {
+    "snapshot_id": "NIFTY-PAPER-SNAPSHOT-001",
+    "underlying": "NIFTY 50",
+    "venue": "NSE-PAPER",
+    "currency": "INR",
+    "timeframe": "1D",
+    "as_of": "2026-02-12T10:00:00Z",
+    "spot": 24605.0,
+    "bars": [
+      {"timestamp":"2026-01-02T10:00:00Z","open":24210,"high":24270,"low":24180,"close":24245,"volume":18500000},
+      {"timestamp":"2026-01-05T10:00:00Z","open":24248,"high":24310,"low":24205,"close":24292,"volume":19200000},
+      {"timestamp":"2026-01-06T10:00:00Z","open":24290,"high":24335,"low":24240,"close":24260,"volume":17600000},
+      {"timestamp":"2026-01-07T10:00:00Z","open":24255,"high":24320,"low":24220,"close":24308,"volume":18100000},
+      {"timestamp":"2026-01-08T10:00:00Z","open":24312,"high":24380,"low":24290,"close":24362,"volume":20500000},
+      {"timestamp":"2026-01-09T10:00:00Z","open":24360,"high":24410,"low":24320,"close":24338,"volume":19800000},
+      {"timestamp":"2026-01-12T10:00:00Z","open":24330,"high":24375,"low":24265,"close":24288,"volume":21400000},
+      {"timestamp":"2026-01-13T10:00:00Z","open":24292,"high":24355,"low":24270,"close":24342,"volume":18700000},
+      {"timestamp":"2026-01-14T10:00:00Z","open":24345,"high":24425,"low":24320,"close":24402,"volume":22300000},
+      {"timestamp":"2026-01-15T10:00:00Z","open":24400,"high":24455,"low":24365,"close":24438,"volume":21900000},
+      {"timestamp":"2026-01-16T10:00:00Z","open":24442,"high":24490,"low":24390,"close":24412,"volume":20100000},
+      {"timestamp":"2026-01-19T10:00:00Z","open":24408,"high":24470,"low":24375,"close":24462,"volume":19500000},
+      {"timestamp":"2026-01-20T10:00:00Z","open":24465,"high":24530,"low":24435,"close":24508,"volume":23200000},
+      {"timestamp":"2026-01-21T10:00:00Z","open":24505,"high":24542,"low":24445,"close":24472,"volume":22600000},
+      {"timestamp":"2026-01-22T10:00:00Z","open":24470,"high":24518,"low":24420,"close":24438,"volume":20800000},
+      {"timestamp":"2026-01-23T10:00:00Z","open":24442,"high":24510,"low":24405,"close":24496,"volume":21800000},
+      {"timestamp":"2026-01-26T10:00:00Z","open":24500,"high":24565,"low":24470,"close":24542,"volume":23900000},
+      {"timestamp":"2026-01-27T10:00:00Z","open":24545,"high":24605,"low":24510,"close":24582,"volume":24400000},
+      {"timestamp":"2026-01-28T10:00:00Z","open":24580,"high":24630,"low":24525,"close":24548,"volume":23100000},
+      {"timestamp":"2026-01-29T10:00:00Z","open":24552,"high":24618,"low":24520,"close":24602,"volume":24800000},
+      {"timestamp":"2026-01-30T10:00:00Z","open":24600,"high":24662,"low":24565,"close":24640,"volume":25700000},
+      {"timestamp":"2026-02-02T10:00:00Z","open":24642,"high":24690,"low":24595,"close":24618,"volume":24100000},
+      {"timestamp":"2026-02-03T10:00:00Z","open":24615,"high":24655,"low":24560,"close":24578,"volume":22900000},
+      {"timestamp":"2026-02-04T10:00:00Z","open":24582,"high":24635,"low":24545,"close":24622,"volume":23500000},
+      {"timestamp":"2026-02-05T10:00:00Z","open":24625,"high":24682,"low":24590,"close":24658,"volume":24600000},
+      {"timestamp":"2026-02-06T10:00:00Z","open":24655,"high":24705,"low":24605,"close":24628,"volume":23800000},
+      {"timestamp":"2026-02-09T10:00:00Z","open":24630,"high":24675,"low":24570,"close":24592,"volume":24200000},
+      {"timestamp":"2026-02-10T10:00:00Z","open":24595,"high":24648,"low":24555,"close":24635,"volume":25100000},
+      {"timestamp":"2026-02-11T10:00:00Z","open":24638,"high":24692,"low":24598,"close":24672,"volume":26400000},
+      {"timestamp":"2026-02-12T10:00:00Z","open":24670,"high":24720,"low":24580,"close":24605,"volume":27800000}
+    ],
+    "option_chains": [
+      {
+        "expiry_id": "PAPER-WEEKLY-001",
+        "expiry_date": "2026-02-17",
+        "expiry_kind": "WEEKLY",
+        "rows": [
+          {"strike":24200,"call_oi":82000,"put_oi":255000,"call_oi_change":6000,"put_oi_change":24000,"call_volume":42000,"put_volume":61000,"call_iv":15.8,"put_iv":18.9,"call_bid":432,"call_ask":438,"put_bid":24,"put_ask":27},
+          {"strike":24300,"call_oi":96000,"put_oi":302000,"call_oi_change":9000,"put_oi_change":31000,"call_volume":48000,"put_volume":72000,"call_iv":15.6,"put_iv":18.3,"call_bid":342,"call_ask":348,"put_bid":31,"put_ask":34},
+          {"strike":24400,"call_oi":144000,"put_oi":425000,"call_oi_change":18000,"put_oi_change":52000,"call_volume":67000,"put_volume":104000,"call_iv":15.4,"put_iv":17.7,"call_bid":258,"call_ask":264,"put_bid":46,"put_ask":49},
+          {"strike":24500,"call_oi":275000,"put_oi":398000,"call_oi_change":41000,"put_oi_change":47000,"call_volume":128000,"put_volume":136000,"call_iv":15.2,"put_iv":16.8,"call_bid":184,"call_ask":189,"put_bid":72,"put_ask":76},
+          {"strike":24600,"call_oi":388000,"put_oi":315000,"call_oi_change":57000,"put_oi_change":33000,"call_volume":162000,"put_volume":148000,"call_iv":15.1,"put_iv":16.0,"call_bid":124,"call_ask":129,"put_bid":111,"put_ask":116},
+          {"strike":24700,"call_oi":442000,"put_oi":204000,"call_oi_change":66000,"put_oi_change":19000,"call_volume":176000,"put_volume":99000,"call_iv":15.4,"put_iv":15.7,"call_bid":78,"call_ask":82,"put_bid":166,"put_ask":171},
+          {"strike":24800,"call_oi":508000,"put_oi":136000,"call_oi_change":84000,"put_oi_change":11000,"call_volume":189000,"put_volume":73000,"call_iv":15.9,"put_iv":15.5,"call_bid":43,"call_ask":47,"put_bid":232,"put_ask":238},
+          {"strike":24900,"call_oi":351000,"put_oi":91000,"call_oi_change":43000,"put_oi_change":7000,"call_volume":132000,"put_volume":51000,"call_iv":16.5,"put_iv":15.4,"call_bid":22,"call_ask":25,"put_bid":309,"put_ask":316}
+        ]
+      },
+      {
+        "expiry_id": "PAPER-MONTHLY-001",
+        "expiry_date": "2026-02-24",
+        "expiry_kind": "MONTHLY",
+        "rows": [
+          {"strike":24200,"call_oi":126000,"put_oi":338000,"call_oi_change":8000,"put_oi_change":27000,"call_volume":38000,"put_volume":49000,"call_iv":16.7,"put_iv":19.4,"call_bid":468,"call_ask":476,"put_bid":58,"put_ask":62},
+          {"strike":24300,"call_oi":152000,"put_oi":376000,"call_oi_change":12000,"put_oi_change":34000,"call_volume":44000,"put_volume":57000,"call_iv":16.5,"put_iv":18.9,"call_bid":384,"call_ask":392,"put_bid":74,"put_ask":79},
+          {"strike":24400,"call_oi":218000,"put_oi":462000,"call_oi_change":21000,"put_oi_change":49000,"call_volume":59000,"put_volume":78000,"call_iv":16.3,"put_iv":18.3,"call_bid":307,"call_ask":314,"put_bid":97,"put_ask":102},
+          {"strike":24500,"call_oi":346000,"put_oi":438000,"call_oi_change":37000,"put_oi_change":44000,"call_volume":97000,"put_volume":101000,"call_iv":16.1,"put_iv":17.6,"call_bid":240,"call_ask":247,"put_bid":130,"put_ask":136},
+          {"strike":24600,"call_oi":421000,"put_oi":352000,"call_oi_change":51000,"put_oi_change":35000,"call_volume":121000,"put_volume":112000,"call_iv":16.0,"put_iv":17.0,"call_bid":184,"call_ask":190,"put_bid":174,"put_ask":180},
+          {"strike":24700,"call_oi":498000,"put_oi":276000,"call_oi_change":65000,"put_oi_change":25000,"call_volume":138000,"put_volume":92000,"call_iv":16.2,"put_iv":16.7,"call_bid":139,"call_ask":145,"put_bid":229,"put_ask":236},
+          {"strike":24800,"call_oi":546000,"put_oi":198000,"call_oi_change":72000,"put_oi_change":16000,"call_volume":151000,"put_volume":76000,"call_iv":16.6,"put_iv":16.5,"call_bid":101,"call_ask":107,"put_bid":294,"put_ask":302},
+          {"strike":24900,"call_oi":472000,"put_oi":142000,"call_oi_change":58000,"put_oi_change":11000,"call_volume":126000,"put_volume":61000,"call_iv":17.1,"put_iv":16.4,"call_bid":72,"call_ask":77,"put_bid":369,"put_ask":378}
+        ]
+      }
+    ]
+  }
+}

@@ -39,7 +39,15 @@ class MarketAgent(AgentRuntime):
         requested_fields = set(task.payload.get("requested_fields", []))
         max_age = int(manifest.get("max_age_seconds", 300))
         max_future_skew = int(manifest.get("max_future_skew_seconds", 5))
-        now = task.created_at.astimezone(UTC)
+        clock_mode = str(manifest.get("clock_mode", "LIVE"))
+        if clock_mode == "PAPER_SNAPSHOT":
+            now = _aware_time(manifest.get("simulated_as_of"))
+            if now > task.created_at.astimezone(UTC):
+                raise ValueError("paper snapshot clock cannot exceed task creation time")
+        elif clock_mode == "LIVE":
+            now = task.created_at.astimezone(UTC)
+        else:
+            raise ValueError("unsupported Data Manifest clock mode")
         normalized: list[dict[str, Any]] = []
         stale: list[str] = []
         conflicts: list[dict[str, Any]] = []
@@ -67,9 +75,19 @@ class MarketAgent(AgentRuntime):
             seen[key] = raw.get("value")
         returned_fields = {str(item.get("field", "")) for item in normalized}
         missing_fields = sorted(requested_fields - returned_fields)
+        market_data_status = (
+            "UNAVAILABLE"
+            if not normalized
+            else "QUALIFIED"
+            if missing_fields or stale or conflicts
+            else "PAPER_SNAPSHOT_CURRENT"
+            if clock_mode == "PAPER_SNAPSHOT"
+            else "CURRENT"
+        )
         data = {
             "status": "DATA_ABSTENTION" if not normalized else ("PARTIAL" if missing_fields or stale or conflicts else "SUCCESS"),
-            "market_data_status": "UNAVAILABLE" if not normalized else ("QUALIFIED" if missing_fields or stale or conflicts else "CURRENT"),
+            "market_data_status": market_data_status,
+            "data_mode": clock_mode,
             "normalized_request": {"objective": task.objective, "requested_fields": sorted(requested_fields)},
             "observations": normalized,
             "freshness_summary": {"max_age_seconds": max_age, "stale_count": len(stale), "evaluated_at": now.isoformat()},
