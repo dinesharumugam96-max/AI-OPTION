@@ -25,6 +25,9 @@ class EducationalChatWorkflowTests(unittest.TestCase):
                 ]
             }
         )
+        cls.open_interest = graph.invoke(
+            {"messages": [HumanMessage(content="what is option interest?")]}
+        )
 
     def test_exact_strategy_request_uses_education_not_simulation(self):
         result = self.explanation
@@ -97,6 +100,28 @@ class EducationalChatWorkflowTests(unittest.TestCase):
         self.assertEqual(result["chat_intent"], "GREEKS_EDUCATION")
         self.assertEqual(result["chat_result"]["topic"], "Delta")
         self.assertIn("directional exposure", result["user_response"])
+        self.assertEqual(result["simulation_result"]["status"], "NOT_RUN")
+
+    def test_option_interest_alias_returns_open_interest_answer(self):
+        result = self.open_interest
+        response = result["chat_result"]
+        lesson = response["lesson"]
+        text = result["user_response"]
+
+        self.assertEqual(result["chat_intent"], "KNOWLEDGE_EXPLANATION")
+        self.assertEqual(result["status"], "COMPLETE")
+        self.assertEqual(response["topic"], "Open Interest")
+        self.assertEqual(lesson["topic"], "Open Interest")
+        self.assertEqual(lesson["resolved_query"], "Open Interest")
+        self.assertEqual(lesson["query_resolution_status"], "NORMALIZED_ALIAS")
+        self.assertEqual(lesson["relevance_status"], "FOCUSED")
+        self.assertIn("Open Interest", text)
+        self.assertIn("outstanding", text.casefold())
+        self.assertIn("contracts", text.casefold())
+        self.assertNotIn("central idea of the book", text.casefold())
+        self.assertNotIn("variance premium", text.casefold())
+        self.assertNotIn("meta risks", text.casefold())
+        self.assertTrue(response["citation_package"])
         self.assertEqual(result["simulation_result"]["status"], "NOT_RUN")
 
     def test_educational_output_has_all_safety_markers(self):

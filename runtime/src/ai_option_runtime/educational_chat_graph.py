@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from hashlib import sha256
+import re
 from typing import Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -70,6 +71,139 @@ GREEK_TOPICS = {
         "source_reference": "knowledge_base/master/MASTER_GREEKS.md#GRK-005",
     },
 }
+
+
+# Canonical option-market concepts and common trader shorthand/misnomers. These
+# entries resolve wording and enrich retrieval; approved sources supply definitions.
+CONCEPT_TOPICS = (
+    {
+        "name": "Open Interest",
+        "aliases": ("open interest", "option interest", "options interest", "oi"),
+        "search_terms": (
+            "outstanding contracts",
+            "market participation",
+            "liquidity depth",
+            "strike support resistance",
+        ),
+    },
+    {
+        "name": "Implied Volatility",
+        "aliases": ("implied volatility", "implied vol", "iv"),
+        "search_terms": ("option prices", "expected volatility", "volatility surface"),
+    },
+    {
+        "name": "Historical Volatility",
+        "aliases": ("historical volatility", "realized volatility", "historical vol", "hv"),
+        "search_terms": ("realized price movement", "lookback period", "standard deviation"),
+    },
+    {
+        "name": "Volatility Skew",
+        "aliases": ("volatility skew", "vol skew", "iv skew", "skew"),
+        "search_terms": ("implied volatility by strike", "smirk", "downside puts"),
+    },
+    {
+        "name": "Volatility Term Structure",
+        "aliases": ("volatility term structure", "iv term structure", "term structure"),
+        "search_terms": ("implied volatility by expiry", "contango", "backwardation"),
+    },
+    {
+        "name": "Put-Call Ratio",
+        "aliases": ("put call ratio", "put-call ratio", "pcr"),
+        "search_terms": ("put volume", "call volume", "sentiment indicator"),
+    },
+    {
+        "name": "Max Pain",
+        "aliases": ("max pain", "maximum pain"),
+        "search_terms": ("expiry strike", "open interest concentration", "option buyers"),
+    },
+    {
+        "name": "Option Volume",
+        "aliases": ("option volume", "options volume", "trading volume"),
+        "search_terms": ("contracts traded", "session activity", "open interest difference"),
+    },
+    {
+        "name": "Bid-Ask Spread",
+        "aliases": ("bid ask spread", "bid-ask spread", "spread liquidity"),
+        "search_terms": ("bid price", "ask price", "transaction cost", "liquidity"),
+    },
+    {
+        "name": "Intrinsic Value",
+        "aliases": ("intrinsic value",),
+        "search_terms": ("in the money", "exercise value", "spot strike"),
+    },
+    {
+        "name": "Extrinsic Value",
+        "aliases": ("extrinsic value", "time value"),
+        "search_terms": ("premium minus intrinsic", "time decay", "volatility value"),
+    },
+    {
+        "name": "Moneyness",
+        "aliases": (
+            "moneyness",
+            "in the money",
+            "at the money",
+            "out of the money",
+            "itm",
+            "atm",
+            "otm",
+        ),
+        "search_terms": ("spot price", "strike price", "intrinsic value"),
+    },
+)
+
+QUERY_STOPWORDS = {
+    "a",
+    "about",
+    "and",
+    "are",
+    "can",
+    "could",
+    "define",
+    "do",
+    "does",
+    "explain",
+    "for",
+    "how",
+    "in",
+    "is",
+    "it",
+    "me",
+    "of",
+    "on",
+    "option",
+    "options",
+    "please",
+    "tell",
+    "the",
+    "this",
+    "to",
+    "what",
+    "why",
+    "with",
+}
+
+
+def _normalized_words(value: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", value.casefold()))
+
+
+def _concept_topic(query: str) -> dict[str, Any] | None:
+    normalized = _normalized_words(query)
+    for topic in CONCEPT_TOPICS:
+        canonical = _normalized_words(str(topic["name"]))
+        for alias in topic["aliases"]:
+            normalized_alias = _normalized_words(str(alias))
+            if re.search(rf"(?:^| ){re.escape(normalized_alias)}(?: |$)", normalized):
+                return {
+                    **topic,
+                    "matched_alias": str(alias),
+                    "resolution_status": (
+                        "EXACT_CONCEPT"
+                        if normalized_alias == canonical
+                        else "NORMALIZED_ALIAS"
+                    ),
+                }
+    return None
 
 
 def _greek_topic(query: str) -> dict[str, str] | None:
@@ -246,6 +380,7 @@ def retrieve_knowledge(state: EducationalChatState) -> dict[str, Any]:
     query = state["normalized_user_request"]
     profile = profile_for_query(query)
     greek = _greek_topic(query)
+    concept = _concept_topic(query)
     if profile is not None:
         retrieval_query = (
             f"{profile.name} options strategy definition construction payoff risk Greeks"
@@ -254,6 +389,15 @@ def retrieve_knowledge(state: EducationalChatState) -> dict[str, Any]:
         retrieval_query = (
             f"GRK {greek['name']} directional risk sensitivity hedge ratio "
             "MASTER_GREEKS"
+        )
+    elif concept is not None:
+        retrieval_query = " ".join(
+            (
+                str(concept["name"]),
+                str(concept["matched_alias"]),
+                *[str(term) for term in concept["search_terms"]],
+                "glossary definition purpose interpretation",
+            )
         )
     else:
         retrieval_query = query
@@ -287,6 +431,7 @@ def teach_from_sources(state: EducationalChatState) -> dict[str, Any]:
     evidence = knowledge.get("evidence", []) if isinstance(knowledge, dict) else []
     data = knowledge.get("data", {}) if isinstance(knowledge, dict) else {}
     profile = profile_for_query(state["normalized_user_request"])
+    concept = _concept_topic(state["normalized_user_request"])
     key_points = []
     if profile is not None:
         key_points = [
@@ -296,6 +441,8 @@ def teach_from_sources(state: EducationalChatState) -> dict[str, Any]:
             profile.greek_profile,
             *profile.primary_risks,
         ]
+    elif concept is not None:
+        key_points = [str(concept["name"]), *concept["search_terms"]]
     task = _task(
         parent,
         agent_id="AGT-LRN-001",
@@ -303,7 +450,11 @@ def teach_from_sources(state: EducationalChatState) -> dict[str, Any]:
         authority="advise",
         objective=f"Explain: {state['normalized_user_request']}",
         payload={
-            "query": state["normalized_user_request"],
+            "query": (
+                str(concept["name"])
+                if concept is not None
+                else state["normalized_user_request"]
+            ),
             "source_context": data.get("grounded_context", ""),
             "source_manifest": {
                 "manifest_id": "KNW-SRC-002",
@@ -347,17 +498,51 @@ def build_strategy_visualization(state: EducationalChatState) -> dict[str, Any]:
     return {"payoff_visualization": build_payoff_visualization(profile)}
 
 
-def _context_excerpt(context: str, query: str, limit: int = 1800) -> str:
+def _context_excerpt(
+    context: str,
+    query: str,
+    *,
+    concept: dict[str, Any] | None = None,
+    limit: int = 1800,
+) -> str:
+    focus = str(concept["name"]) if concept is not None else query
+    focus_phrase = _normalized_words(focus)
+    search_terms = (
+        [str(term) for term in concept["search_terms"]]
+        if concept is not None
+        else []
+    )
     terms = {
         token
-        for token in query.casefold().replace("?", " ").split()
-        if len(token) > 3
+        for token in _normalized_words(" ".join([focus, *search_terms])).split()
+        if len(token) > 2 and token not in QUERY_STOPWORDS
     }
     lines = [line.strip() for line in context.splitlines() if line.strip()]
-    relevant = [
-        line for line in lines if terms.intersection(line.casefold().split())
+    normalized_lines = [_normalized_words(line) for line in lines]
+
+    # Prefer an exact canonical phrase and keep its surrounding lines so a
+    # glossary heading stays attached to definition, purpose and interpretation.
+    anchors = [
+        index
+        for index, normalized_line in enumerate(normalized_lines)
+        if focus_phrase and focus_phrase in normalized_line
     ]
-    selected = relevant[:12] or lines[:12]
+    if not anchors:
+        scored: list[tuple[int, int]] = []
+        for index, normalized_line in enumerate(normalized_lines):
+            overlap = terms.intersection(normalized_line.split())
+            if len(overlap) >= min(2, max(1, len(terms))):
+                scored.append((len(overlap), index))
+        anchors = [index for _, index in sorted(scored, reverse=True)[:4]]
+    if not anchors:
+        return ""
+
+    selected_indexes: set[int] = set()
+    for anchor in anchors[:4]:
+        selected_indexes.update(
+            range(max(0, anchor - 1), min(len(lines), anchor + 9))
+        )
+    selected = [lines[index] for index in sorted(selected_indexes)]
     return "\n".join(selected)[:limit].strip()
 
 
@@ -414,16 +599,41 @@ def compose_educational_response(state: EducationalChatState) -> dict[str, Any]:
 
     profile = profile_for_query(state["normalized_user_request"])
     greek = _greek_topic(state["normalized_user_request"])
+    concept = _concept_topic(state["normalized_user_request"])
+    concept_explanation = (
+        _context_excerpt(
+            str(knowledge_data.get("grounded_context", "")),
+            state["normalized_user_request"],
+            concept=concept,
+        )
+        if profile is None and greek is None
+        else ""
+    )
     lesson = (
         _strategy_lesson(profile)
         if profile is not None
         else greek
         if greek is not None
         else {
-            "topic": state["normalized_user_request"],
-            "explanation": _context_excerpt(
-                str(knowledge_data.get("grounded_context", "")),
-                state["normalized_user_request"],
+            "topic": (
+                str(concept["name"])
+                if concept is not None
+                else state["normalized_user_request"]
+            ),
+            "original_query": state["normalized_user_request"],
+            "resolved_query": (
+                str(concept["name"])
+                if concept is not None
+                else state["normalized_user_request"]
+            ),
+            "query_resolution_status": (
+                str(concept["resolution_status"])
+                if concept is not None
+                else "UNRESOLVED"
+            ),
+            "explanation": concept_explanation,
+            "relevance_status": (
+                "FOCUSED" if concept_explanation else "NEEDS_CLARIFICATION"
             ),
         }
     )
@@ -458,11 +668,30 @@ def compose_educational_response(state: EducationalChatState) -> dict[str, Any]:
             "**Important limitation:** " + greek["risk"],
         ]
     else:
-        text_lines = [
-            "## Source-grounded explanation",
-            "",
-            str(lesson.get("explanation", "No concise explanation available.")),
-        ]
+        if concept is not None and concept_explanation:
+            text_lines = [f"## {concept['name']}", ""]
+            if concept["resolution_status"] == "NORMALIZED_ALIAS":
+                text_lines.extend(
+                    [
+                        f"_Interpreted “{concept['matched_alias']}” as “{concept['name']}”._",
+                        "",
+                    ]
+                )
+            text_lines.append(concept_explanation)
+        elif concept_explanation:
+            text_lines = [
+                "## Source-grounded explanation",
+                "",
+                concept_explanation,
+            ]
+        else:
+            text_lines = [
+                "## Clarification needed",
+                "",
+                "Approved sources were found, but no passage matched the concept "
+                "closely enough to provide a reliable explanation. Please restate "
+                "the exact term or include its common abbreviation.",
+            ]
     if visualization.get("visualization_status") == "RENDER_READY":
         text_lines.extend(
             [
@@ -516,6 +745,8 @@ def compose_educational_response(state: EducationalChatState) -> dict[str, Any]:
             if profile is not None
             else greek["name"]
             if greek is not None
+            else str(concept["name"])
+            if concept is not None
             else state["normalized_user_request"]
         ),
         "lesson": lesson,
