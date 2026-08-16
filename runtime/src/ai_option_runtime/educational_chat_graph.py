@@ -394,9 +394,8 @@ def retrieve_knowledge(state: EducationalChatState) -> dict[str, Any]:
         retrieval_query = " ".join(
             (
                 str(concept["name"]),
-                str(concept["matched_alias"]),
+                str(concept["name"]),
                 *[str(term) for term in concept["search_terms"]],
-                "glossary definition purpose interpretation",
             )
         )
     else:

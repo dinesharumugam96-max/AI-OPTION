@@ -7,6 +7,7 @@ from math import sqrt
 from typing import Protocol
 
 from ..vector_store.interfaces import VectorStore
+from ..vector_store.models import VectorSearchResult
 from .filters import vector_query
 from .query import RetrievalQuery
 from .result_builder import ResultBuilder, RetrievalResult
@@ -30,6 +31,39 @@ class HashingEmbedder:
         return tuple(values if norm == 0 else (value / norm for value in values))
 
 
+def _hybrid_matches(
+    semantic_matches: tuple[VectorSearchResult, ...],
+    lexical_matches: tuple[VectorSearchResult, ...],
+) -> tuple[VectorSearchResult, ...]:
+    candidates: dict[str, dict[str, object]] = {}
+    for match in semantic_matches:
+        candidates[match.record.record_id] = {
+            "record": match.record,
+            "semantic": max(0.0, match.score),
+            "lexical": 0.0,
+        }
+    for match in lexical_matches:
+        candidate = candidates.setdefault(
+            match.record.record_id,
+            {"record": match.record, "semantic": 0.0, "lexical": 0.0},
+        )
+        candidate["lexical"] = max(float(candidate["lexical"]), match.score)
+
+    combined = [
+        VectorSearchResult(
+            record=candidate["record"],
+            score=min(
+                1.0,
+                (0.4 * float(candidate["semantic"]))
+                + (0.6 * float(candidate["lexical"])),
+            ),
+        )
+        for candidate in candidates.values()
+    ]
+    combined.sort(key=lambda item: (-item.score, item.record.record_id))
+    return tuple(combined)
+
+
 class RetrievalPipeline:
     def __init__(self, store: VectorStore, embedder: Embedder | None = None, builder: ResultBuilder | None = None) -> None:
         self.store = store
@@ -38,5 +72,8 @@ class RetrievalPipeline:
 
     def retrieve(self, request: RetrievalQuery) -> RetrievalResult:
         embedding = self.embedder.embed(request.text)
-        matches = self.store.search(vector_query(request, embedding, self.embedder.version))
+        scoped_query = vector_query(request, embedding, self.embedder.version)
+        semantic_matches = self.store.search(scoped_query)
+        lexical_matches = self.store.search_lexical(scoped_query, request.text)
+        matches = _hybrid_matches(semantic_matches, lexical_matches)
         return self.builder.build(query_id=request.query_id, matches=matches, result_k=request.result_k, min_score=request.min_score, max_context_chars=request.max_context_chars)
