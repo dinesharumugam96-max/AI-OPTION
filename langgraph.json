@@ -2,6 +2,7 @@
   "dependencies": ["./runtime"],
   "graphs": {
     "ai_trading_copilot": "ai_option_runtime.langgraph_app:graph",
+    "conversational_copilot": "ai_option_runtime.conversational_copilot_graph:graph",
     "advisory_workflow": "ai_option_runtime.visible_workflow_graph:graph",
     "chief_advisory_workflow": "ai_option_runtime.chief_advisory_graph:graph",
     "advisory_response": "ai_option_runtime.advisory_response_graph:graph",

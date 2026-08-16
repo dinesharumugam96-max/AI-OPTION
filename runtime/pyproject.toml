@@ -36,6 +36,7 @@ packages = [
   "runtime.monitoring",
   "ai_option_runtime",
   "ai_option_runtime.agents",
+  "ai_option_runtime.llm",
   "ai_option_runtime.phase7",
 ]
 
