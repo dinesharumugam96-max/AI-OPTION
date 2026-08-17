@@ -370,11 +370,30 @@ def build_conversational_graph(
             "conversational_error",
             _error("CONVERSATIONAL_FAILURE", "the conversational workflow failed safely"),
         )
-        response = (
-            "The conversational model is currently unavailable or its response failed "
-            "validation. Start local Ollama, verify LLM_MODEL is installed, and retry. "
-            f"Status: {error.get('error_type', 'CONVERSATIONAL_FAILURE')}."
-        )
+        error_type = error.get("error_type", "CONVERSATIONAL_FAILURE")
+        if error_type.startswith("OLLAMA_"):
+            response = (
+                "The local conversational model is unavailable. Start Ollama, verify "
+                "LLM_MODEL is installed, and retry. "
+                f"Status: {error_type}."
+            )
+        elif error_type == "LLM_PLAN_INVALID":
+            response = (
+                "The local model could not produce a valid governed request plan. "
+                "Retry the question with slightly clearer wording. "
+                f"Status: {error_type}."
+            )
+        elif error_type == "CONVERSATIONAL_OUTPUT_REJECTED":
+            response = (
+                "The generated answer was withheld by the deterministic safety guard. "
+                f"Guard details: {error.get('message', 'UNAVAILABLE')}. "
+                f"Status: {error_type}."
+            )
+        else:
+            response = (
+                "The conversational workflow failed safely. "
+                f"Status: {error_type}."
+            )
         return {
             "messages": [AIMessage(content=response)],
             "user_response": response,
