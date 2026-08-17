@@ -124,6 +124,7 @@ class OllamaChatProvider:
         }
         if json_mode:
             payload["format"] = "json"
+            payload["think"] = False
         request = Request(
             f"{self.config.base_url}/api/chat",
             data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
