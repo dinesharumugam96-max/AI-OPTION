@@ -70,6 +70,7 @@ class ConversationalLLMTests(unittest.TestCase):
         self.assertEqual(captured["payload"]["model"], "local-test")
         self.assertFalse(captured["payload"]["stream"])
         self.assertEqual(captured["payload"]["format"], "json")
+        self.assertFalse(captured["payload"]["think"])
 
     def test_remote_ollama_url_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -100,6 +101,37 @@ class ConversationalLLMTests(unittest.TestCase):
         self.assertEqual(plan.concepts, ("Futures", "Options"))
         self.assertTrue(plan.needs_retrieval)
         self.assertTrue(provider.requests[0][1])
+
+    def test_planner_normalizes_harmless_local_model_schema_drift(self):
+        provider = ScriptedProvider(
+            [
+                json.dumps(
+                    {
+                        "response_mode": "book_grounded",
+                        "standalone_query": "",
+                        "concepts": ["Call option", "", "Call option", "Put option"],
+                        "required_agents": ["knowledge-agent", "AGT-KNW-001"],
+                        "needs_retrieval": "false",
+                        "needs_market_data": "true",
+                        "needs_clarification": "true",
+                        "clarification_question": "Unnecessary question",
+                        "answer_language": "English",
+                        "reasoning": "This unrequested field must not be admitted.",
+                    }
+                )
+            ]
+        )
+
+        plan = plan_conversation(provider, "Explain call and put options")
+
+        self.assertEqual(plan.response_mode, ResponseMode.BOOK_GROUNDED)
+        self.assertEqual(plan.standalone_query, "Explain call and put options")
+        self.assertEqual(plan.concepts, ("Call option", "Put option"))
+        self.assertEqual(plan.required_agents, ("AGT-KNW-001",))
+        self.assertTrue(plan.needs_retrieval)
+        self.assertFalse(plan.needs_market_data)
+        self.assertFalse(plan.needs_clarification)
+        self.assertIsNone(plan.clarification_question)
 
     def test_invalid_planner_output_fails_closed(self):
         provider = ScriptedProvider(["not-json"])
