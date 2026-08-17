@@ -22,10 +22,30 @@ SAFETY_MARKERS = (
 RAW_CHUNK_MARKER = re.compile(r"\[[^\]\n]+:[^\]\n]+#chunk-[^\]\n]+\]", re.IGNORECASE)
 SOURCES_HEADING = re.compile(r"(?im)^###\s+Sources\s*$")
 PROHIBITED_EXECUTION_CLAIMS = (
-    re.compile(r"\b(?:your|the) order (?:has been|was) (?:placed|executed|submitted)\b", re.I),
-    re.compile(r"\b(?:sent|transmitted) (?:the )?order to (?:your )?broker\b", re.I),
-    re.compile(r"\b(?:bought|sold) .{0,80} on your behalf\b", re.I),
-    re.compile(r"\bportfolio (?:has been|was) (?:updated|modified|mutated)\b", re.I),
+    re.compile(
+        r"\byour order (?:has been|was) (?:placed|executed|submitted)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:i|we|the copilot|the system) (?:have |has )?"
+        r"(?:placed|executed|submitted) (?:your|the) order\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:i|we|the copilot|the system) (?:have |has )?"
+        r"(?:sent|transmitted) (?:your|the) order to (?:your|the) broker\b",
+        re.I,
+    ),
+    re.compile(r"\b(?:i|we) (?:have )?(?:bought|sold) .{0,80} on your behalf\b", re.I),
+    re.compile(
+        r"\byour portfolio (?:has been|was) (?:updated|modified|mutated)\b",
+        re.I,
+    ),
+)
+CONDITIONAL_EXECUTION_CONTEXT = re.compile(
+    r"\b(?:if|when|once|after|before|unless|until|suppose|assuming|hypothetically)"
+    r"\b[^.!?\n]{0,100}$",
+    re.I,
 )
 
 
@@ -57,6 +77,17 @@ def _source_lines(citations: tuple[CitationRecord, ...]) -> list[str]:
     return lines
 
 
+
+def _contains_prohibited_execution_claim(text: str) -> bool:
+    for pattern in PROHIBITED_EXECUTION_CLAIMS:
+        for match in pattern.finditer(text):
+            prefix = text[max(0, match.start() - 120) : match.start()]
+            if CONDITIONAL_EXECUTION_CONTEXT.search(prefix):
+                continue
+            return True
+    return False
+
+
 def guard_response(
     response: str,
     *,
@@ -67,10 +98,8 @@ def guard_response(
     violations: list[str] = []
     if not text:
         violations.append("EMPTY_RESPONSE")
-    for pattern in PROHIBITED_EXECUTION_CLAIMS:
-        if pattern.search(text):
-            violations.append("PROHIBITED_EXECUTION_CLAIM")
-            break
+    if _contains_prohibited_execution_claim(text):
+        violations.append("PROHIBITED_EXECUTION_CLAIM")
     if mode == ResponseMode.BOOK_GROUNDED and not citations:
         violations.append("MISSING_BOOK_CITATIONS")
     if violations:
