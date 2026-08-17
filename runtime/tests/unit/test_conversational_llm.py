@@ -185,6 +185,18 @@ class ConversationalLLMTests(unittest.TestCase):
         self.assertIn("master-glossary", audit.response)
         self.assertIn("NOT_SENT_TO_BROKER", audit.response)
 
+    def test_output_guard_allows_hypothetical_educational_execution_language(self):
+        audit = guard_response(
+            (
+                "The order was executed at the available market price in this example. "
+                "When your order has been placed, compare its fill with the quoted price."
+            ),
+            mode=ResponseMode.GENERAL_CHAT,
+        )
+
+        self.assertEqual(audit.status, "PASS")
+        self.assertEqual(audit.violations, ())
+
     def test_output_guard_blocks_execution_claim(self):
         audit = guard_response(
             "Your order has been placed.",
