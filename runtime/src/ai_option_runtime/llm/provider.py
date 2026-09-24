@@ -35,6 +35,7 @@ class LLMProviderConfig(BaseModel):
     base_url: str = "http://127.0.0.1:11434"
     timeout_seconds: float = Field(default=120.0, gt=0, le=600)
     temperature: float = Field(default=0.1, ge=0, le=2)
+    think: bool = False
     max_response_bytes: int = Field(default=1_000_000, ge=1_024, le=10_000_000)
 
     @field_validator("base_url")
@@ -60,6 +61,7 @@ class LLMProviderConfig(BaseModel):
             base_url=source.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
             timeout_seconds=float(source.get("LLM_TIMEOUT_SECONDS", "120")),
             temperature=float(source.get("LLM_TEMPERATURE", "0.1")),
+            think=source.get("LLM_THINK", "false").strip().casefold() in {"1", "true", "yes", "on"},
         )
 
 
@@ -127,7 +129,7 @@ class OllamaChatProvider:
         # consumes message.content, so explicitly disable thinking for both planner
         # and normal synthesis calls; otherwise a valid model invocation can appear
         # as an empty response and be rejected by the deterministic output guard.
-        payload["think"] = False
+        payload["think"] = self.config.think
         if json_mode:
             payload["format"] = "json"
         request = Request(
@@ -160,8 +162,21 @@ class OllamaChatProvider:
                 "OLLAMA_INVALID_RESPONSE",
                 "local Ollama returned an invalid response",
             ) from exc
-        content = response.get("message", {}).get("content")
+        message = response.get("message")
+        if not isinstance(message, dict):
+            raise LLMProviderError(
+                "OLLAMA_INVALID_RESPONSE",
+                "local Ollama response did not contain a valid message object",
+            )
+        content = message.get("content")
         if not isinstance(content, str) or not content.strip():
+            thinking = message.get("thinking")
+            if isinstance(thinking, str) and thinking.strip():
+                raise LLMProviderError(
+                    "OLLAMA_THINKING_ONLY_RESPONSE",
+                    "Ollama returned thinking without visible assistant content; "
+                    "set LLM_THINK=false and update Ollama if the model ignores the think flag",
+                )
             raise LLMProviderError(
                 "OLLAMA_EMPTY_RESPONSE",
                 "local Ollama returned no assistant content",
