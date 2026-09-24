@@ -122,9 +122,14 @@ class OllamaChatProvider:
             "stream": False,
             "options": {"temperature": self.config.temperature},
         }
+        # Qwen3 and other thinking-capable Ollama models can place the visible answer
+        # in a thinking field when thinking is enabled. The conversational contract
+        # consumes message.content, so explicitly disable thinking for both planner
+        # and normal synthesis calls; otherwise a valid model invocation can appear
+        # as an empty response and be rejected by the deterministic output guard.
+        payload["think"] = False
         if json_mode:
             payload["format"] = "json"
-            payload["think"] = False
         request = Request(
             f"{self.config.base_url}/api/chat",
             data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
