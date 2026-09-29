@@ -379,7 +379,7 @@ def build_conversational_graph(
             )
         elif error_type == "LLM_PLAN_INVALID":
             response = (
-                "The local model could not produce a valid governed request plan. "
+                "The OpenAI model could not produce a valid governed request plan. "
                 "Retry the question with slightly clearer wording. "
                 f"Status: {error_type}."
             )
