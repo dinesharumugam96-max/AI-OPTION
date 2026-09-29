@@ -21,7 +21,7 @@ For the NIFTY paper workflow:
 
     python -m scripts.run_mermaid_copilot "Analyze the admitted NIFTY paper snapshot"
 
-The graph uses the existing Phase 7 deterministic workflow and does not require Ollama for the simulation path.
+The deterministic Phase 7 simulation path does not require an LLM. The conversational_copilot uses the OpenAI API when you interact with it.
 
 ## LangGraph Studio
 
