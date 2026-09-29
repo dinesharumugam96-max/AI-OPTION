@@ -1,4 +1,4 @@
-"""Provider-neutral chat interface with an Ollama local implementation."""
+"""Provider-neutral OpenAI chat interface for the conversational copilot."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Literal, Protocol
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class LLMProviderError(RuntimeError):
@@ -30,23 +30,13 @@ class ChatMessage(BaseModel):
 class LLMProviderConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    provider: Literal["ollama"] = "ollama"
-    model: str = Field(default="qwen3:8b", min_length=1)
-    base_url: str = "http://127.0.0.1:11434"
+    provider: Literal["openai"] = "openai"
+    model: str = Field(default="gpt-5.6-luna", min_length=1)
+    base_url: str = "https://api.openai.com/v1"
+    api_key: str = Field(min_length=1)
     timeout_seconds: float = Field(default=120.0, gt=0, le=600)
     temperature: float = Field(default=0.1, ge=0, le=2)
     max_response_bytes: int = Field(default=1_000_000, ge=1_024, le=10_000_000)
-
-    @field_validator("base_url")
-    @classmethod
-    def local_ollama_only(cls, value: str) -> str:
-        normalized = value.rstrip("/")
-        if normalized not in {
-            "http://127.0.0.1:11434",
-            "http://localhost:11434",
-        }:
-            raise ValueError("Ollama base URL must target the local machine")
-        return normalized
 
     @classmethod
     def from_environment(
@@ -54,10 +44,17 @@ class LLMProviderConfig(BaseModel):
         environment: Mapping[str, str] | None = None,
     ) -> "LLMProviderConfig":
         source = environment if environment is not None else os.environ
+        api_key = source.get("OPENAI_API_KEY", "").strip()
+        if not api_key:
+            raise LLMProviderError(
+                "OPENAI_API_KEY_MISSING",
+                "OPENAI_API_KEY is not configured",
+            )
         return cls(
-            provider=source.get("LLM_PROVIDER", "ollama").casefold(),
-            model=source.get("LLM_MODEL", "qwen3:8b"),
-            base_url=source.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
+            provider="openai",
+            model=source.get("OPENAI_MODEL", "gpt-5.6-luna"),
+            base_url=source.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/"),
+            api_key=api_key,
             timeout_seconds=float(source.get("LLM_TIMEOUT_SECONDS", "120")),
             temperature=float(source.get("LLM_TEMPERATURE", "0.1")),
         )
@@ -84,19 +81,19 @@ def _urlopen_transport(request: Request, timeout: float, max_bytes: int) -> byte
         if content_length and int(content_length) > max_bytes:
             raise LLMProviderError(
                 "LLM_RESPONSE_TOO_LARGE",
-                "the local model response exceeded the configured limit",
+                "the OpenAI response exceeded the configured limit",
             )
         payload = response.read(max_bytes + 1)
     if len(payload) > max_bytes:
         raise LLMProviderError(
             "LLM_RESPONSE_TOO_LARGE",
-            "the local model response exceeded the configured limit",
+            "the OpenAI response exceeded the configured limit",
         )
     return payload
 
 
-class OllamaChatProvider:
-    provider_id = "ollama.local"
+class OpenAIChatProvider:
+    provider_id = "openai.api"
 
     def __init__(
         self,
@@ -116,19 +113,24 @@ class OllamaChatProvider:
     ) -> str:
         if not messages:
             raise LLMProviderError("LLM_EMPTY_REQUEST", "at least one message is required")
+
         payload: dict[str, object] = {
             "model": self.config.model,
             "messages": [message.model_dump(mode="json") for message in messages],
             "stream": False,
-            "options": {"temperature": self.config.temperature},
         }
+        if self.config.temperature is not None:
+            payload["temperature"] = self.config.temperature
         if json_mode:
-            payload["format"] = "json"
-            payload["think"] = False
+            payload["response_format"] = {"type": "json_object"}
+
         request = Request(
-            f"{self.config.base_url}/api/chat",
+            f"{self.config.base_url}/chat/completions",
             data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.config.api_key}",
+            },
             method="POST",
         )
         try:
@@ -141,34 +143,69 @@ class OllamaChatProvider:
         except LLMProviderError:
             raise
         except HTTPError as exc:
+            detail = ""
+            try:
+                error_payload = json.loads(exc.read().decode("utf-8"))
+                error_obj = error_payload.get("error")
+                if isinstance(error_obj, dict):
+                    detail = str(error_obj.get("message", "")).strip()
+            except Exception:
+                detail = ""
+            suffix = f": {detail}" if detail else ""
+            if exc.code in {401, 403}:
+                code = "OPENAI_AUTH_ERROR"
+            elif exc.code == 429:
+                code = "OPENAI_RATE_LIMITED"
+            else:
+                code = "OPENAI_HTTP_ERROR"
             raise LLMProviderError(
-                "OLLAMA_HTTP_ERROR",
-                f"local Ollama returned HTTP {exc.code}",
+                code,
+                f"OpenAI API returned HTTP {exc.code}{suffix}",
             ) from exc
         except (URLError, TimeoutError, OSError) as exc:
             raise LLMProviderError(
-                "OLLAMA_UNAVAILABLE",
-                "local Ollama is unavailable; start Ollama and verify the configured model",
+                "OPENAI_UNAVAILABLE",
+                "OpenAI API is unavailable; verify network access and the configured API key",
             ) from exc
         except (UnicodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
             raise LLMProviderError(
-                "OLLAMA_INVALID_RESPONSE",
-                "local Ollama returned an invalid response",
+                "OPENAI_INVALID_RESPONSE",
+                "OpenAI API returned an invalid response",
             ) from exc
-        content = response.get("message", {}).get("content")
-        if not isinstance(content, str) or not content.strip():
+
+        choices = response.get("choices")
+        if not isinstance(choices, list) or not choices:
             raise LLMProviderError(
-                "OLLAMA_EMPTY_RESPONSE",
-                "local Ollama returned no assistant content",
+                "OPENAI_INVALID_RESPONSE",
+                "OpenAI API response did not contain a completion choice",
             )
-        return content.strip()
+        first_choice = choices[0]
+        if not isinstance(first_choice, dict):
+            raise LLMProviderError(
+                "OPENAI_INVALID_RESPONSE",
+                "OpenAI API returned an invalid completion choice",
+            )
+        message = first_choice.get("message")
+        if not isinstance(message, dict):
+            raise LLMProviderError(
+                "OPENAI_INVALID_RESPONSE",
+                "OpenAI API completion did not contain a valid message",
+            )
+        content = message.get("content")
+        if isinstance(content, str) and content.strip():
+            return content.strip()
+
+        raise LLMProviderError(
+            "OPENAI_EMPTY_RESPONSE",
+            "OpenAI API returned no assistant content",
+        )
 
 
 def build_chat_provider(
     config: LLMProviderConfig | None = None,
 ) -> ChatProvider:
     resolved = config or LLMProviderConfig.from_environment()
-    return OllamaChatProvider(resolved)
+    return OpenAIChatProvider(resolved)
 
 
 __all__ = [
@@ -176,6 +213,6 @@ __all__ = [
     "ChatProvider",
     "LLMProviderConfig",
     "LLMProviderError",
-    "OllamaChatProvider",
+    "OpenAIChatProvider",
     "build_chat_provider",
 ]

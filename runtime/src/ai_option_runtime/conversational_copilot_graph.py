@@ -371,15 +371,15 @@ def build_conversational_graph(
             _error("CONVERSATIONAL_FAILURE", "the conversational workflow failed safely"),
         )
         error_type = error.get("error_type", "CONVERSATIONAL_FAILURE")
-        if error_type.startswith("OLLAMA_"):
+        if error_type.startswith("OPENAI_"):
             response = (
-                "The local conversational model is unavailable. Start Ollama, verify "
-                "LLM_MODEL is installed, and retry. "
+                "The OpenAI conversational model is unavailable. Verify OPENAI_API_KEY, network access, "
+                "and OPENAI_MODEL, then retry. "
                 f"Status: {error_type}."
             )
         elif error_type == "LLM_PLAN_INVALID":
             response = (
-                "The local model could not produce a valid governed request plan. "
+                "The OpenAI model could not produce a valid governed request plan. "
                 "Retry the question with slightly clearer wording. "
                 f"Status: {error_type}."
             )

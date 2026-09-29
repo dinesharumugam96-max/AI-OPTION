@@ -7,7 +7,7 @@ from .provider import (
     ChatMessage,
     ChatProvider,
     LLMProviderConfig,
-    OllamaChatProvider,
+    OpenAIChatProvider,
     build_chat_provider,
 )
 from .response_synthesizer import SynthesisRequest, synthesize_response
@@ -19,7 +19,7 @@ __all__ = [
     "ConversationPlan",
     "ConversationTurn",
     "LLMProviderConfig",
-    "OllamaChatProvider",
+    "OpenAIChatProvider",
     "ResponseAudit",
     "ResponseMode",
     "SynthesisRequest",
