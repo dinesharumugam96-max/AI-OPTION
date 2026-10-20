@@ -1,0 +1,2 @@
+# MCP SDK v1 API is intentionally pinned until migration to the v2 API is tested.
+mcp[cli]>=1.28,<2
