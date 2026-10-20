@@ -1,0 +1,17 @@
+services:
+  ai-mcp:
+    build:
+      context: .
+      dockerfile: mcp_server/Dockerfile
+    image: ai-option-mcp:dev
+    container_name: ai-option-mcp
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8000
+      AI_OPTION_REPOSITORY_ROOT: /app
+      AI_OPTION_MCP_TENANT_ID: tenant-a
+      LOG_LEVEL: INFO
+    ports:
+      # Bind only to localhost. Do not expose this unauthenticated dev server publicly.
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
