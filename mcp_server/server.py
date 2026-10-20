@@ -74,7 +74,7 @@ def search_trading_knowledge(query: str, result_count: int = 5) -> dict[str, Any
             query_id=f"mcp:{uuid4()}",
             tenant_id=TENANT_ID,
             text=clean_query,
-            allowed_acl=frozenset({"public", "educational", "internal"}),
+            allowed_acl=frozenset({"education"}),
             result_k=result_count,
             max_context_chars=8000,
         )
